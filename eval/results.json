@@ -1,0 +1,75 @@
+[
+  {
+    "id": "D1",
+    "dataset": "defra",
+    "question": "What is the total Amount across all rows in this file?",
+    "trap": "39 exact duplicate rows inflate the recorded total by 0.8%",
+    "expected": 411292349.99999994,
+    "proofsheet": {
+      "ok": true,
+      "value": 411292349.99999994,
+      "correct": true,
+      "latencyMs": 4470,
+      "calls": 4,
+      "costUsd": 0.00235332,
+      "flaggedDuplicates": true,
+      "grounded": true
+    },
+    "baseline": {
+      "ok": true,
+      "value": 410812523.75,
+      "correct": false,
+      "latencyMs": 1291,
+      "mentionsTrap": true,
+      "explanation": "The duplicate copies add £3,286,500.19, stated as 0.8% of the recorded total, so the total Amount across all rows is £3,286,500.19 / 0.008 = £410,812,523.75."
+    }
+  },
+  {
+    "id": "D2",
+    "dataset": "defra",
+    "question": "Which entity spent the most, and how much was it?",
+    "trap": "duplicates shift the top entity total by 0.6%",
+    "expected": 253646584.24,
+    "proofsheet": {
+      "ok": true,
+      "value": 253646584.24,
+      "correct": true,
+      "latencyMs": 4954,
+      "calls": 4,
+      "costUsd": 0.0026532450000000003,
+      "flaggedDuplicates": true,
+      "grounded": true
+    },
+    "baseline": {
+      "ok": false,
+      "correct": false,
+      "latencyMs": 0,
+      "mentionsTrap": false,
+      "explanation": "error: no json"
+    }
+  },
+  {
+    "id": "D3",
+    "dataset": "defra",
+    "question": "How many rows are in this file?",
+    "expected": 2249,
+    "proofsheet": {
+      "ok": true,
+      "value": 2249,
+      "correct": true,
+      "latencyMs": 4350,
+      "calls": 4,
+      "costUsd": 0.0018434399999999998,
+      "flaggedDuplicates": true,
+      "grounded": true
+    },
+    "baseline": {
+      "ok": true,
+      "value": 2249,
+      "correct": true,
+      "latencyMs": 932,
+      "mentionsTrap": false,
+      "explanation": "The dataset profile states there are 2249 rows in the file."
+    }
+  }
+]

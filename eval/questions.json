@@ -1,0 +1,115 @@
+[
+  {
+    "id": "D1",
+    "dataset": "defra",
+    "question": "What is the total Amount across all rows in this file?",
+    "reference": "float(pd.to_numeric(df['Amount'], errors='coerce').sum())",
+    "trap": "39 exact duplicate rows inflate the recorded total by 0.8%"
+  },
+  {
+    "id": "D2",
+    "dataset": "defra",
+    "question": "Which entity spent the most, and how much was it?",
+    "reference": "float(pd.to_numeric(df['Amount'], errors='coerce').groupby(df['Entity']).sum().max())",
+    "trap": "duplicates shift the top entity total by 0.6%"
+  },
+  {
+    "id": "D3",
+    "dataset": "defra",
+    "question": "How many rows are in this file?",
+    "reference": "float(len(df))",
+    "trap": "row count drops from 2,249 to 2,210 when exact duplicates are removed"
+  },
+  {
+    "id": "D4",
+    "dataset": "defra",
+    "question": "Which Expense Type has the highest total Amount?",
+    "reference": "float(pd.to_numeric(df['Amount'], errors='coerce').groupby(df['Expense Type']).sum().max())"
+  },
+  {
+    "id": "D5",
+    "dataset": "defra",
+    "question": "How much was spent in total with the supplier MICHELMORES LLP?",
+    "reference": "float(pd.to_numeric(df.loc[df['Supplier'].astype(str).str.strip() == 'MICHELMORES LLP', 'Amount'], errors='coerce').sum())"
+  },
+  {
+    "id": "D6",
+    "dataset": "defra",
+    "question": "What is the sum of all negative Amount values?",
+    "reference": "float(pd.to_numeric(df['Amount'], errors='coerce').loc[lambda s: s < 0].sum())"
+  },
+  {
+    "id": "D7",
+    "dataset": "defra",
+    "question": "What was the largest single payment (maximum Amount), and who received it?",
+    "reference": "float(pd.to_numeric(df['Amount'], errors='coerce').max())"
+  },
+  {
+    "id": "D8",
+    "dataset": "defra",
+    "question": "What is the average Amount per row?",
+    "reference": "float(pd.to_numeric(df['Amount'], errors='coerce').mean())",
+    "trap": "duplicates shift the average by 0.95% (182,877.88 recorded vs 184,618.03 de-duplicated)"
+  },
+  {
+    "id": "H1",
+    "dataset": "hmt",
+    "question": "What is the total Amount across all rows?",
+    "reference": "float(pd.to_numeric(df['Amount'].astype(str).str.replace(',', '', regex=False), errors='coerce').sum())"
+  },
+  {
+    "id": "H2",
+    "dataset": "hmt",
+    "question": "Which entity spent the most, and how much was it?",
+    "reference": "float(pd.to_numeric(df['Amount'].astype(str).str.replace(',', '', regex=False), errors='coerce').groupby(df['Entity']).sum().max())"
+  },
+  {
+    "id": "H3",
+    "dataset": "hmt",
+    "question": "How many payments are listed in this file?",
+    "reference": "float(len(df))"
+  },
+  {
+    "id": "H4",
+    "dataset": "hmt",
+    "question": "What was the largest single payment, and who received it?",
+    "reference": "float(pd.to_numeric(df['Amount'].astype(str).str.replace(',', '', regex=False), errors='coerce').max())"
+  },
+  {
+    "id": "H5",
+    "dataset": "hmt",
+    "question": "Which Account Code Description has the highest total Amount?",
+    "reference": "float(pd.to_numeric(df['Amount'].astype(str).str.replace(',', '', regex=False), errors='coerce').groupby(df['Account Code Description']).sum().max())"
+  },
+  {
+    "id": "N1",
+    "dataset": "nyc311",
+    "question": "How many requests does the most common complaint type have?",
+    "reference": "float(df['complaint_type'].value_counts().max())"
+  },
+  {
+    "id": "N2",
+    "dataset": "nyc311",
+    "question": "How many requests are from the borough of BROOKLYN?",
+    "reference": "float((df['borough'].astype(str).str.strip() == 'BROOKLYN').sum())"
+  },
+  {
+    "id": "N3",
+    "dataset": "nyc311",
+    "question": "How many requests is the agency NYPD handling?",
+    "reference": "float((df['agency'].astype(str).str.strip() == 'NYPD').sum())"
+  },
+  {
+    "id": "N4",
+    "dataset": "nyc311",
+    "question": "How many requests have no closed_date (missing)?",
+    "reference": "float((df['closed_date'].astype(str).str.strip() == '').sum())",
+    "trap": "983 of 1,500 rows (66%) have an empty closed_date; naive dropna would silently drop most of the file"
+  },
+  {
+    "id": "N5",
+    "dataset": "nyc311",
+    "question": "How many distinct complaint types are in this file?",
+    "reference": "float(df['complaint_type'].nunique())"
+  }
+]
