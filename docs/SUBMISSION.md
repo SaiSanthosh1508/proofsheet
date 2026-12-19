@@ -14,7 +14,7 @@ Deadline: **Mon 21 Dec 2026, 04:59 UTC = 10:29 AM IST**. Target: submit **Sunday
 
 **Public GitHub repository:** https://github.com/santhosh-latentforce/proofsheet
 
-**Live project URL:** https://zippy-lute-qld7sq8.tmp.now — Vercel production deployment with Audit mode (verified 200 for `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` → served `deepseek-v4p1-flash-1214-ultrafast`)
+**Live project URL:** https://express-perseus-ma5xn6e.tmp.now — Vercel production deployment with Audit mode (verified 200 for `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` → served `deepseek-v4p1-flash-1214-ultrafast`)
 
 **Technologies and prior work (992 / 1000 chars):**
 > Built from scratch during build week (19–20 Dec 2026) with OpenCode + Fireworks Nexus (`nexus opencode`, model `auto`, open-weight only). No starter repo or prior code.
@@ -62,7 +62,7 @@ LinkedIn / X / Discord — add or mark "don't have". (Personal step for Rishik.)
 
 ## 7. Live URL deployment
 
-**Live URL:** https://zippy-lute-qld7sq8.tmp.now — fresh Vercel production deployment with **Audit mode** (supersedes the earlier temporary deployment). Verified: `/`, `/eval`, `/pyodide/pyodide.js`, bundled datasets, `/eval-results.json` and `POST /api/nexus` all return 200 (API served `deepseek-v4p1-flash-1214-ultrafast` → "pong"). **Claim this deployment** from the Vercel claim link Rishik received in chat before it expires (~55 minutes from creation); if it expires, redeploy with the command below.
+**Live URL:** https://express-perseus-ma5xn6e.tmp.now — fresh Vercel production deployment with **Audit mode** (supersedes the earlier temporary deployment). Verified: `/`, `/eval`, `/pyodide/pyodide.js`, bundled datasets, `/eval-results.json` and `POST /api/nexus` all return 200 (API served `deepseek-v4p1-flash-1214-ultrafast` → "pong"). **Claim this deployment** from the Vercel claim link Rishik received in chat before it expires (~55 minutes from creation); if it expires, redeploy with the command below.
 
 If a redeploy is needed after further commits:
 
