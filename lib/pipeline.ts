@@ -281,7 +281,7 @@ export async function runPipeline(dataset: Dataset, question: string, deps: Pipe
     { role: "system", content: CODE_SYSTEM },
     { role: "user", content: buildCodeUser(question, dataset, plan) },
   ];
-  let codeResp = await deps.callModel(codeMessages, { temperature: 0.1, maxTokens: 2600 });
+  let codeResp = await deps.callModel(codeMessages, { temperature: 0.1, maxTokens: 6000 });
   let code = cleanCode(codeResp.content);
   steps.push(logStep("code", 1, codeResp, true));
   emit({ step: "code", status: "ok", log: steps[steps.length - 1] });
@@ -301,7 +301,7 @@ export async function runPipeline(dataset: Dataset, question: string, deps: Pipe
     ];
     let repairResp;
     try {
-      repairResp = await deps.callModel(repairMessages, { temperature: 0.1, maxTokens: 2800 });
+      repairResp = await deps.callModel(repairMessages, { temperature: 0.1, maxTokens: 6000 });
     } catch (e) {
       steps.push(logStep("repair", attempts, emptyResp(), false));
       break;

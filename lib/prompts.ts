@@ -23,7 +23,7 @@ Write Python that answers the question from the dataframe. Return ONLY valid Pyt
 
 ENVIRONMENT
 - Python 3.14 with pandas, numpy and the standard library (json, math, re, datetime, statistics). No other packages. Never import os, sys, subprocess, socket or requests. No file or network access.
-- df is a pandas DataFrame with EXACTLY the columns in the profile (names are case- and space-sensitive). df.index holds the original row number (0-based data row index); the same value is also in the integer column "__row".
+- df is a pandas DataFrame with EXACTLY the columns in the profile (names are case- and space-sensitive). df.index holds the original row number (0-based data row index). There is NO "__row" column — use df.index (e.g. df.duplicated() compares only the real data columns).
 - Do NOT modify df in place (work on copies/series). Do NOT drop duplicate rows yourself: the app re-runs analyze() on a de-duplicated copy automatically, so analyze the dataframe exactly as given.
 - Treat empty strings and placeholder text such as "Not set", "N/A", "-" as missing (NaN). Convert with pd.to_numeric(..., errors="coerce") and pd.to_datetime(..., errors="coerce"). For slash dates use dayfirst=True only when the profile says DD/MM/YYYY (day first).
 - Return native Python types (float, int, str, list, dict) — wrap numpy scalars with float()/int(). Never return NaN/Infinity (use None).

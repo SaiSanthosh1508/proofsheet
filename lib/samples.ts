@@ -57,6 +57,22 @@ export const SUGGESTED_QUESTIONS: Record<string, string[]> = {
   ],
 };
 
+export const SAMPLE_AI_ANSWERS: Record<string, string> = {
+  defra:
+    "Defra's March 2024 spend file totals £410,812,523.75 across 2,249 rows. The average Amount per row was £182,665.00, and 10 rows had negative amounts totalling −£13,883,343.94. The largest single payment was £20,376,695 to the Department for Levelling Up. There were 39 exact duplicate rows, and spending grew 4.2% year on year.",
+};
+
+/** Compact CSV preview for the one-shot "live AI answer" baseline (profile + sample rows, no code execution). */
+export function csvSampleRows(rows: Record<string, unknown>[], columns: string[], n = 20): string {
+  const esc = (v: unknown) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [columns.map(esc).join(",")];
+  for (const r of rows.slice(0, n)) lines.push(columns.map((c) => esc(r[c])).join(","));
+  return lines.join("\n");
+}
+
 export function suggestQuestions(sampleId: string | undefined, columns: string[]): string[] {
   if (sampleId && SUGGESTED_QUESTIONS[sampleId]) return SUGGESTED_QUESTIONS[sampleId];
   const lower = columns.map((c) => c.toLowerCase());

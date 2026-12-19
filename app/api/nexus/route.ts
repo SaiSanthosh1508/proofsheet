@@ -29,7 +29,8 @@ function validateBody(body: unknown): NexusRequest | string {
     messages.push({ role: msg.role, content: msg.content });
   }
   const temperature = typeof b.temperature === "number" ? Math.min(Math.max(b.temperature, 0), 1) : 0.1;
-  const max_tokens = typeof b.max_tokens === "number" ? Math.min(Math.max(Math.round(b.max_tokens), 16), 4096) : 2000;
+  // Reasoning models spend tokens thinking before answering; allow generous caps (e.g. codegen / claim checks).
+  const max_tokens = typeof b.max_tokens === "number" ? Math.min(Math.max(Math.round(b.max_tokens), 16), 12000) : 2000;
   return { messages, temperature, max_tokens };
 }
 

@@ -29,17 +29,18 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
           <div className="animate-fade-up">
             <div className="mono mb-7 inline-flex items-center gap-2.5 rounded-full border border-line bg-card/70 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_10px_#c8f560]" />
-              For finance ops &amp; audit teams
+              For finance ops &amp; audit teams · AI answer audit
             </div>
-            <h1 className="text-[46px] font-semibold leading-[1.0] tracking-[-0.04em] text-ink sm:text-[66px]">
-              Ask your spreadsheet anything.
-              <span className="serif-accent mt-3 block bg-gradient-to-r from-[#d8ff7d] via-[#c8f560] to-[#3ef0a8] bg-clip-text pb-2 text-[48px] leading-[1.02] text-transparent sm:text-[70px]">
+            <h1 className="text-[46px] font-semibold leading-[1.0] tracking-[-0.04em] text-ink sm:text-[62px]">
+              Your AI said this about your data.
+              <span className="serif-accent mt-3 block bg-gradient-to-r from-[#d8ff7d] via-[#c8f560] to-[#3ef0a8] bg-clip-text pb-2 text-[46px] leading-[1.02] text-transparent sm:text-[66px]">
                 Every number comes with receipts.
               </span>
             </h1>
-            <p className="mt-7 max-w-xl text-[17px] leading-relaxed text-ink-2/85">
-              ProofSheet computes every figure locally in your browser, traces it to the rows behind it, and flags dirty data before it changes the
-              answer — so you can defend every number you put your name on.
+            <p className="mt-7 max-w-xl text-[16.5px] leading-relaxed text-ink-2/85">
+              Paste any AI answer about a spreadsheet. ProofSheet extracts every number, recomputes it locally in your browser, and stamps each claim{" "}
+              <span className="text-mint">verified</span>, <span className="text-red">wrong</span> or <span className="text-amber">unsupported</span> — with the
+              source rows and the code. Or ask the file yourself and get a grounded answer you can defend.
             </p>
 
             <div className="mt-8 grid max-w-xl gap-2.5 text-[13.5px] text-ink-2/80">
@@ -128,24 +129,28 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
 
             <div className="receipt-paper relative overflow-hidden rounded-2xl shadow-float">
               <div className="flex items-center justify-between border-b border-dashed border-[#cfc5b1] px-5 py-3">
-                <span className="mono text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#7a1d1d]">Specimen · from a real file</span>
+                <span className="mono text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#7a1d1d]">Specimen · AI answer audited</span>
                 <span className="mono text-[9.5px] uppercase tracking-[0.14em] text-[#6d6555]">Defra spend · Mar 2024</span>
               </div>
               <div className="px-5 py-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[11.5px] text-[#6d6555]">Recorded total</span>
-                  <span className="mono text-[15px] font-semibold text-[#14120d]">£411,292,350</span>
+                  <span className="text-[11.5px] text-[#6d6555]">AI answer said</span>
+                  <span className="mono text-[14.5px] font-semibold text-[#7a1d1d] line-through decoration-[#7a1d1d]/50">£410,812,523.75</span>
                 </div>
                 <div className="mt-1.5 flex items-baseline justify-between gap-3">
-                  <span className="text-[11.5px] text-[#6d6555]">De-duplicated total</span>
-                  <span className="mono text-[15px] font-semibold text-[#0d5c44]">£408,005,849.81</span>
+                  <span className="text-[11.5px] text-[#6d6555]">The file computes</span>
+                  <span className="mono text-[15px] font-semibold text-[#0d5c44]">£411,292,350.00</span>
+                </div>
+                <div className="mt-1.5 flex items-baseline justify-between gap-3">
+                  <span className="text-[11.5px] text-[#6d6555]">De-duplicated truth</span>
+                  <span className="mono text-[13px] font-semibold text-[#14120d]">£408,005,849.81</span>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-[#cfc5b1] pt-3">
-                  <span className="mono text-[11px] font-semibold text-[#9a5b08]">⚠ 39 duplicate rows · +£3,286,500.19 (+0.8%)</span>
+                  <span className="mono text-[11px] font-semibold text-[#9a5b08]">✗ WRONG by £479,826 · 39 duplicate rows</span>
                   <span className="receipt-stamp mono shrink-0 rounded-sm px-1.5 py-0.5 text-[8px] font-bold">VERIFIED</span>
                 </div>
                 <p className="mt-3 text-[11.5px] leading-relaxed text-[#4c4638]">
-                  A single-shot LLM answer was off by <span className="mono font-semibold text-[#7a1d1d]">£479,826</span> — even with the duplicate note in its prompt.
+                  A single-shot LLM was off by <span className="mono font-semibold text-[#7a1d1d]">£479,826</span> even with the duplicate note in its prompt. ProofSheet stamped the claim wrong, showed the rows and recomputed the figure — locally.
                 </p>
                 <a href="/eval" className="mono mt-2 inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#14120d] underline decoration-[#9c937f] underline-offset-4 hover:text-[#0d5c44]">
                   See the eval <ArrowRight className="h-3 w-3" />
@@ -202,8 +207,8 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
         <section className="mt-20 grid gap-0 border-y border-line sm:grid-cols-3">
           {[
             { icon: Lock, n: "01", title: "Load", body: "Your CSV or XLSX is parsed and profiled in the browser. Nothing is uploaded to a server." },
-            { icon: ScanSearch, n: "02", title: "Ask", body: "Nexus Auto plans the analysis and writes Python. The code runs in a local sandbox — the model never types a number." },
-            { icon: ReceiptText, n: "03", title: "Check the receipts", body: "Click any figure to see the rows behind it, the code that computed it, and what duplicates or gaps would change." },
+            { icon: ScanSearch, n: "02", title: "Audit or ask", body: "Paste any AI answer: ProofSheet extracts every claim and recomputes it with pandas in a local sandbox. Or ask the file yourself — the model plans and writes code, never numbers." },
+            { icon: ReceiptText, n: "03", title: "Check the receipts", body: "Each claim is stamped verified, wrong or unsupported with its source rows and code — and duplicates that change the number are quantified, not guessed." },
           ].map(({ icon: Icon, n, title, body }, i) => (
             <div key={n} className={`flex gap-4 px-0 py-7 sm:px-7 ${i > 0 ? "border-t border-line sm:border-l sm:border-t-0 sm:border-l" : ""} ${i === 0 ? "sm:pl-0" : ""}`}>
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-card text-green">

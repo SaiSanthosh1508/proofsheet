@@ -1,5 +1,5 @@
 import { loadPyodide, type PyodideInterface } from "pyodide";
-import { RESULT_SENTINEL, buildPythonProgram, parsePythonOutput, rowsPayload } from "./pyexec";
+import { RESULT_SENTINEL, buildCheckProgram, buildPythonProgram, parsePythonOutput, rowsPayload } from "./pyexec";
 import type { AnalysisResult, ExecResult, PythonRunner, Row } from "./types";
 
 let pyPromise: Promise<PyodideInterface> | null = null;
@@ -22,11 +22,19 @@ export function extractPythonError(e: unknown): string {
 }
 
 export function createNodeRunner(): PythonRunner {
+  return runInNode("analyze");
+}
+
+export function createNodeCheckRunner(): PythonRunner {
+  return runInNode("check_claims");
+}
+
+function runInNode(entry: "analyze" | "check_claims"): PythonRunner {
   return async (code: string, rows: Row[]): Promise<ExecResult> => {
     const py = await getNodePyodide();
     try {
       py.globals.set("__PROOFSHEET_ROWS__", rowsPayload(rows));
-      py.runPython(buildPythonProgram(code));
+      py.runPython(entry === "analyze" ? buildPythonProgram(code) : buildCheckProgram(code));
       const out = py.globals.get(RESULT_SENTINEL);
       return { ok: true, result: parsePythonOutput(String(out)) as AnalysisResult };
     } catch (e) {

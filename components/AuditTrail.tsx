@@ -3,8 +3,88 @@
 import { Download, Route } from "lucide-react";
 import { formatCost, formatModelName, formatMs } from "@/lib/format";
 import { buildReportMarkdown } from "@/lib/report";
-import type { Answer, Currency, Dataset } from "@/lib/types";
+import type { Answer, AuditResult, Currency, Dataset } from "@/lib/types";
 import { CodeBlock } from "./ReceiptsDrawer";
+
+const AUDIT_STEP_LABEL: Record<string, string> = {
+  claims: "Extract claims",
+  check: "Write verification code",
+  repair: "Repair",
+  verdict: "Stamp verdict",
+};
+
+/** Compact audit trail for Audit mode (extract claims → recompute → stamp). */
+export function AuditRunTrail({ audit }: { audit: AuditResult }) {
+  const totalCost = audit.steps.reduce((a, s) => a + s.costUsd, 0);
+  const models = [...new Set(audit.steps.map((s) => s.model))];
+  return (
+    <div className="animate-fade-up space-y-4">
+      <div>
+        <div className="mono text-[9.5px] uppercase tracking-[0.18em] text-green">Audit trail · AI answer audit</div>
+        <h2 className="mt-1.5 text-[22px] font-semibold tracking-[-0.025em]">Every claim was recomputed from the file — here is the route.</h2>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: "End-to-end", value: formatMs(audit.totalMs) },
+          { label: "Nexus calls", value: String(audit.steps.length) },
+          { label: "Total cost", value: formatCost(totalCost) },
+          { label: "Claims checked", value: String(audit.claims.length) },
+        ].map((s) => (
+          <div key={s.label} className="rounded-2xl border border-line bg-gradient-to-b from-raised to-card px-4 py-3.5">
+            <div className="mono text-[9.5px] uppercase tracking-[0.14em] text-faint">{s.label}</div>
+            <div className="mono mt-1.5 text-[22px] font-medium tracking-[-0.03em] text-ink">{s.value}</div>
+          </div>
+        ))}
+      </div>
+      <section className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+        <h3 className="mono flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+          <Route className="h-3.5 w-3.5 text-green" /> Nexus Auto route
+        </h3>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+          Each step is a separate call with model <span className="mono text-ink-2">auto</span> ({models.length} open-weight model{models.length === 1 ? "" : "s"} used). Served model comes from the{" "}
+          <span className="mono text-ink-2">X-Firerouter-Served-Model</span> header.
+        </p>
+        <div className="thin-scroll mt-3 overflow-x-auto rounded-xl border border-line">
+          <table className="w-full border-collapse text-[11.5px]">
+            <thead className="bg-paper-2/80">
+              <tr>
+                {["Step", "Served model", "Latency", "Tokens (in + out)", "Cost", "Status"].map((h) => (
+                  <th key={h} className="mono whitespace-nowrap border-b border-line px-2.5 py-2 text-left text-[9px] font-medium uppercase tracking-[0.1em] text-faint">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {audit.steps.map((s, i) => (
+                <tr key={i} className="border-b border-line/70 last:border-b-0">
+                  <td className="whitespace-nowrap px-2.5 py-2 font-medium text-ink-2">
+                    {AUDIT_STEP_LABEL[s.step] ?? s.step}
+                    {s.attempt > 1 ? <span className="mono ml-1 text-[10px] text-amber">#{s.attempt}</span> : null}
+                  </td>
+                  <td className="mono whitespace-nowrap px-2.5 py-2 text-[11px] text-ink">{formatModelName(s.model)}</td>
+                  <td className="mono whitespace-nowrap px-2.5 py-2 text-ink-2">{formatMs(s.latencyMs)}</td>
+                  <td className="mono whitespace-nowrap px-2.5 py-2 text-muted">
+                    {s.promptTokens.toLocaleString()} + {s.completionTokens.toLocaleString()}
+                  </td>
+                  <td className="mono whitespace-nowrap px-2.5 py-2 text-ink-2">{formatCost(s.costUsd)}</td>
+                  <td className="px-2.5 py-2">
+                    <span className={`mono rounded-md px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.06em] ${s.ok ? "bg-mint/10 text-mint" : "bg-amber-tint text-amber"}`}>{s.ok ? "ok" : "retried"}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="rounded-2xl rounded-2xl border border-line bg-card p-4 sm:p-5">
+        <h3 className="mono mb-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Executed verification code</h3>
+        <CodeBlock code={audit.code} maxHeight="26rem" />
+        <p className="mt-2.5 text-[11px] leading-relaxed text-muted">Run in the browser with Pyodide (Python 3.14 + pandas 3.0) on the recorded rows; re-run on the de-duplicated rows when duplicates exist.</p>
+      </section>
+    </div>
+  );
+}
 
 interface AuditTrailProps {
   dataset: Dataset;

@@ -108,7 +108,7 @@ export interface Plan {
 }
 
 export interface StepLog {
-  step: "plan" | "code" | "repair" | "narrate";
+  step: "plan" | "code" | "repair" | "narrate" | "claims" | "check" | "verdict";
   attempt: number;
   scenario?: "recorded" | "deduped";
   model: string;
@@ -117,6 +117,35 @@ export interface StepLog {
   completionTokens: number;
   costUsd: number;
   ok: boolean;
+}
+
+export type ClaimVerdict = "verified" | "wrong" | "unsupported";
+
+export interface AuditedClaim {
+  id: number;
+  text: string;
+  claimed: number;
+  claimedFormatted: string;
+  format: ValueFormat;
+  verdict: ClaimVerdict;
+  computed: number | null;
+  computedFormatted: string;
+  dedupedComputed: number | null;
+  delta: number | null;
+  pct: number | null;
+  explanation: string;
+  sourceRows: number[];
+}
+
+export interface AuditResult {
+  answerText: string;
+  claims: AuditedClaim[];
+  counts: { verified: number; wrong: number; unsupported: number };
+  verdictText: string;
+  code: string;
+  steps: StepLog[];
+  totalMs: number;
+  generatedAt: string;
 }
 
 export interface ModelResponse {

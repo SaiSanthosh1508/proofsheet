@@ -1,7 +1,7 @@
 "use client";
 
 import type { PyodideInterface } from "pyodide";
-import { RESULT_SENTINEL, buildPythonProgram, parsePythonOutput, rowsPayload } from "./pyexec";
+import { RESULT_SENTINEL, buildCheckProgram, buildPythonProgram, parsePythonOutput, rowsPayload } from "./pyexec";
 import type { AnalysisResult, ExecResult, PythonRunner, Row } from "./types";
 
 declare global {
@@ -65,11 +65,20 @@ function extractPythonError(e: unknown): string {
 }
 
 export function createBrowserRunner(): PythonRunner {
+  return runInBrowser("analyze");
+}
+
+/** Runner for Audit mode: executes generated code that defines check_claims(df). */
+export function createBrowserCheckRunner(): PythonRunner {
+  return runInBrowser("check_claims");
+}
+
+function runInBrowser(entry: "analyze" | "check_claims"): PythonRunner {
   return async (code: string, rows: Row[]): Promise<ExecResult> => {
     const py = await getBrowserEngine();
     try {
       py.globals.set("__PROOFSHEET_ROWS__", rowsPayload(rows));
-      py.runPython(buildPythonProgram(code));
+      py.runPython(entry === "analyze" ? buildPythonProgram(code) : buildCheckProgram(code));
       const out = py.globals.get(RESULT_SENTINEL);
       return { ok: true, result: parsePythonOutput(String(out)) as AnalysisResult };
     } catch (e) {

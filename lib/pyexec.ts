@@ -3,14 +3,23 @@ import type { Row } from "./types";
 export const RESULT_SENTINEL = "__PROOFSHEET_OUT__";
 
 export function buildPythonProgram(code: string): string {
+  return wrapProgram(code, "analyze");
+}
+
+/** Wrapper for Audit mode: the generated code defines check_claims(df) returning a list. */
+export function buildCheckProgram(code: string): string {
+  return wrapProgram(code, "check_claims");
+}
+
+function wrapProgram(code: string, entry: "analyze" | "check_claims"): string {
   return `import json, math, re, datetime
 import pandas as pd, numpy as np
 
 _rows = json.loads(__PROOFSHEET_ROWS__)
 df = pd.DataFrame(_rows)
 if "__row" in df.columns:
-    df = df.set_index("__row", drop=False)
-analyze = None
+    df = df.set_index("__row", drop=True)
+${entry} = None
 
 ${code}
 
@@ -30,7 +39,7 @@ def _clean(o):
         return o
     return str(o)
 
-_result = analyze(df)
+_result = ${entry}(df)
 ${RESULT_SENTINEL} = json.dumps(_clean(_result), ensure_ascii=False)
 `;
 }

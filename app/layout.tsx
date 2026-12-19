@@ -13,14 +13,14 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "ProofSheet — Ask your spreadsheet anything. Every number comes with receipts.",
+  title: "ProofSheet — Your AI said this about your data. Every number comes with receipts.",
   description:
-    "ProofSheet computes every number locally in your browser, traces it to source rows, and flags dirty data that changes the answer. Every step routed through Fireworks Nexus Auto.",
-  metadataBase: new URL("https://proofsheet.vercel.app"),
+    "Paste any AI answer about a spreadsheet. ProofSheet extracts every number, recomputes it locally in your browser, and stamps each claim verified, wrong or unsupported — with source rows and code. Or ask the file yourself. Every step routed through Fireworks Nexus Auto.",
+  metadataBase: new URL("https://quick-dune-iyican5.tmp.now"),
   openGraph: {
     title: "ProofSheet — every number comes with receipts",
     description:
-      "Drop a messy spend file. Ask in plain English. Numbers are computed locally, traced to rows, and dirty-data traps are flagged — never guessed.",
+      "Your AI said this about your data. ProofSheet checks every number locally against the file, stamps each claim verified / wrong / unsupported, and shows the receipts.",
     type: "website",
   },
 };

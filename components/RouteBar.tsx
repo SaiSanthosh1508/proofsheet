@@ -2,17 +2,18 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { formatCost, formatModelName, formatMs } from "@/lib/format";
-import type { Answer } from "@/lib/types";
+import type { StepLog } from "@/lib/types";
 
 interface RouteBarProps {
-  answer: Answer;
+  steps: StepLog[];
+  totalMs: number;
   onOpenAudit: () => void;
 }
 
-export default function RouteBar({ answer, onOpenAudit }: RouteBarProps) {
-  const totalCost = answer.steps.reduce((a, s) => a + s.costUsd, 0);
+export default function RouteBar({ steps, totalMs, onOpenAudit }: RouteBarProps) {
+  const totalCost = steps.reduce((a, s) => a + s.costUsd, 0);
   const modelCounts = new Map<string, number>();
-  for (const s of answer.steps) modelCounts.set(s.model, (modelCounts.get(s.model) ?? 0) + 1);
+  for (const s of steps) modelCounts.set(s.model, (modelCounts.get(s.model) ?? 0) + 1);
 
   return (
     <div className="animate-fade-up flex flex-col gap-2 border-t border-line pt-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -20,7 +21,7 @@ export default function RouteBar({ answer, onOpenAudit }: RouteBarProps) {
         <span>Nexus Auto route</span>
         <span className="text-line-2">·</span>
         <span>
-          {answer.steps.length} calls · {modelCounts.size} open model{modelCounts.size === 1 ? "" : "s"}
+          {steps.length} calls · {modelCounts.size} open model{modelCounts.size === 1 ? "" : "s"}
         </span>
         <span className="text-line-2">·</span>
         <span className="normal-case tracking-normal text-ink-2/80">
@@ -28,7 +29,7 @@ export default function RouteBar({ answer, onOpenAudit }: RouteBarProps) {
         </span>
         <span className="text-line-2">·</span>
         <span>
-          {formatMs(answer.totalMs)} · {formatCost(totalCost)}
+          {formatMs(totalMs)} · {formatCost(totalCost)}
         </span>
       </div>
       <button
