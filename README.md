@@ -21,8 +21,8 @@ Built for the **Fireworks Ultra-fast Buildathon** (Indie track · open-weight mo
 
 ## Live demo
 
-- App: **https://agile-ridge-wxs5t53.tmp.now** — Vercel production deployment (verified: `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` all return 200)
-- Eval report: **https://agile-ridge-wxs5t53.tmp.now/eval** — static report generated from `public/eval-results.json`
+- App: **https://zippy-lute-qld7sq8.tmp.now** — Vercel production deployment (verified: `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` all return 200)
+- Eval report: **https://zippy-lute-qld7sq8.tmp.now/eval** — static report generated from `public/eval-results.json`
 - Source: **https://github.com/santhosh-latentforce/proofsheet**
 - **Audit mode:** load the bundled **Defra spend · Mar 2024** sample (2,249 rows, 39 exact duplicate rows worth £3.29M / +0.8%), switch the composer to **Audit an AI answer**, and click **Try a sample AI answer** (or **Get a live AI answer to audit**).
 - **Ask mode:** on the same sample, ask *"What is the total Amount across all rows in this file?"*
