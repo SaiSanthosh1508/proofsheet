@@ -161,7 +161,7 @@ export default function Workspace() {
         <div className="mx-auto flex h-[58px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={newFile} className="focus-ring shrink-0 rounded-lg" aria-label="ProofSheet home">
-              <Logo />
+              <Logo compactOnMobile />
             </button>
             <span className="mono hidden items-center gap-2 rounded-full border border-line bg-card px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.14em] text-muted lg:inline-flex">
               <Lock className="h-3 w-3 text-mint" /> Local compute
@@ -187,7 +187,7 @@ export default function Workspace() {
                       type="button"
                       disabled={t.disabled}
                       onClick={() => setTab(t.key)}
-                      className={`focus-ring rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                      className={`focus-ring whitespace-nowrap rounded-lg px-2 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 sm:px-2.5 ${
                         tab === t.key ? "bg-green font-semibold text-[#0b0e06]" : "text-muted hover:text-ink"
                       }`}
                     >

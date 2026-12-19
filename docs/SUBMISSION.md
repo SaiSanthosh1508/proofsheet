@@ -11,7 +11,7 @@ Deadline: **Mon 21 Dec 2026, 04:59 UTC = 10:29 AM IST**. Target: submit **Sunday
 
 **Public GitHub repository:** https://github.com/santhosh-latentforce/proofsheet
 
-**Live project URL:** _add permanent Vercel URL after `vercel login` + `vercel --prod` (see §7)_
+**Live project URL:** https://quick-dune-iyican5.tmp.now — claimed Vercel production deployment (verified 200 for `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` → served `deepseek-v4p1-flash-1214-ultrafast`)
 
 **Technologies and prior work (≤1000 chars):**
 > Built from scratch during build week (19–20 Dec 2026) with OpenCode connected to Fireworks Nexus (`nexus opencode`, model `auto`, open-weight models only). No starter repo or prior code was used.
@@ -58,24 +58,27 @@ LinkedIn / X / Discord — add or mark "don't have". (Personal step for Rishik.)
 
 ## 7. Live URL deployment
 
-Temporary deployment already verified (expires in 60 min; not for judging):
+**Live URL:** https://quick-dune-iyican5.tmp.now — claimed Vercel production deployment (project under `saisanthosh1508`). Verified: `/`, `/eval`, `/pyodide/pyodide.js`, bundled datasets, `/eval-results.json` and `POST /api/nexus` all return 200 (API served `deepseek-v4p1-flash-1214-ultrafast` → "pong").
+
+If a redeploy is needed after further commits:
 
 ```bash
 cd /Users/saisanthosh/Documents/nexus-hackathon
-npx vercel login          # browser opens; approve once (user action)
-# permanent production deploy with the runtime key:
 npx vercel --prod --yes --env FIREWORKS_API_KEY="$(python3 -c "import json;print(json.load(open('$HOME/.config/opencode/opencode.json'))['provider']['nexus-fireworks']['options']['apiKey'])")"
 ```
 
-Then verify: landing 200, `/pyodide/pyodide.js` 200, `POST /api/nexus` returns content + `servedModel`. Update README + dashboard live URL.
+Re-verify after any deploy: landing 200, `/pyodide/pyodide.js` 200, `/eval` loads the frozen results, `POST /api/nexus` returns content + `servedModel`. Keep README + dashboard live URL in sync.
 
-## 8. Proof screenshots to capture (docs/)
+## 8. Proof screenshots (docs/screenshots/, 1440×900, dark Audit Terminal UI)
 
-- [ ] Landing (with real-data strip)
-- [ ] Workspace: Defra answer with duplicate banner (recorded)
-- [ ] Same answer toggled to De-duplicated
-- [ ] Receipts drawer (source rows + code)
-- [ ] Audit trail route table
-- [ ] `/eval` page
-- [ ] Nexus Analytics → Usage (Account ID visible, secrets hidden)
-- [ ] Nexus Savings (Account ID visible, secrets hidden)
+- [x] `01-landing.png` — landing with real-data paper specimen (recorded £411,292,350 vs de-duplicated £408,005,849.81; £479,826 baseline miss)
+- [x] `02-workspace-flags.png` — Defra workspace: deterministic flags + composer
+- [x] `03-pipeline-running.png` — stepper mid-run (Plan → Code → Run → Duplicates → Ground)
+- [x] `04-answer-recorded.png` — answer as recorded: discrepancy banner (+£3,286,500.19 / +0.8%), grounded chips, £411,292,350
+- [x] `05-answer-deduped.png` — toggled to De-duplicated: £408,005,849.81, 2,210 rows
+- [x] `06-receipt-drawer.png` — paper receipt drawer: source rows + executed code
+- [x] `07-audit-trail.png` — Nexus Auto route table (merged tokens, cost, status, "Ground answer DE-DUPLICATED"), plan, profile
+- [x] `08-eval.png` — `/eval`: 18/18 vs 13/17 answered (1 excluded), traps 5/5 vs 3/4, 4.05s vs 7.89s, $0.0419
+- [x] `09-data-flags.png` — Data tab with duplicate rows highlighted (Highlighted only · 64)
+- [ ] Nexus Analytics → Usage (Account ID visible, secrets hidden) — manual capture
+- [ ] Nexus Savings (Account ID visible, secrets hidden) — manual capture

@@ -22,8 +22,23 @@ Built for the **Fireworks Ultra-fast Buildathon** (Indie track · open-weight mo
 
 ## Live demo
 
-- App: _add Vercel URL after deploy_
+- App: **https://quick-dune-iyican5.tmp.now** — claimed Vercel production deployment (verified: `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` all return 200)
+- Eval report: **https://quick-dune-iyican5.tmp.now/eval** — static report generated from `public/eval-results.json`
+- Source: **https://github.com/santhosh-latentforce/proofsheet**
 - Try the bundled **Defra spend · Mar 2024** sample (2,249 rows, 39 exact duplicate rows worth £3.29M / +0.8%) and ask *"What is the total Amount across all rows in this file?"*
+
+## Screenshots — Audit Terminal UI
+
+Dark obsidian canvas, lime `#c8f560` + mint `#3ef0a8` accents, amber discrepancy banner, Instrument Serif accents, and a warm **paper receipt** drawer for source rows and executed code. All captures are 1440×900 from the running app (`docs/screenshots/`).
+
+| | |
+| --- | --- |
+| ![Landing](docs/screenshots/01-landing.png) **Landing** — real-data specimen on a paper receipt; recorded vs de-duplicated total and the £479,826 baseline miss | ![Workspace](docs/screenshots/02-workspace-flags.png) **Workspace** — deterministic flags before any model call (39 duplicate rows, missing values, negatives, name variants) |
+| ![As recorded](docs/screenshots/04-answer-recorded.png) **As recorded** — ledger discrepancy banner (+£3,286,500.19 / +0.8%), grounded lime chips, £411,292,350 | ![De-duplicated](docs/screenshots/05-answer-deduped.png) **De-duplicated** — same code on the de-duplicated file: £408,005,849.81, 2,210 rows, £184,618.03 average |
+| ![Receipt](docs/screenshots/06-receipt-drawer.png) **Receipt** — paper drawer with traced source rows, basis, and the executed pandas code | ![Audit trail](docs/screenshots/07-audit-trail.png) **Audit trail** — Nexus Auto route table (served model, tokens, cost, status), plan, code, result JSON |
+| ![Eval](docs/screenshots/08-eval.png) **Eval** — `/eval` report: 18/18 vs 13/17 answered, traps 4/4 vs 2/3, 4.05s vs 7.89s | ![Data](docs/screenshots/09-data-flags.png) **Data** — flag details with the duplicate rows highlighted (`Highlighted only · 64`) |
+
+More: [`docs/screenshots/03-pipeline-running.png`](docs/screenshots/03-pipeline-running.png) — pipeline stepper mid-run (Plan → Code → Run → Duplicates → Ground).
 
 ## How it works
 

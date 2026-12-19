@@ -45,7 +45,7 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
             <div className="mt-8 grid max-w-xl gap-2.5 text-[13.5px] text-ink-2/80">
               {[
                 "Numbers are computed, never typed by a model",
-                "Your file never leaves this browser",
+                "Your file's rows never leave this browser",
                 "Every step routed by Nexus Auto — served model, latency and cost on the record",
               ].map((t) => (
                 <span key={t} className="inline-flex items-center gap-2.5">

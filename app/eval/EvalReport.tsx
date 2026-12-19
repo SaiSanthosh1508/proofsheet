@@ -305,7 +305,8 @@ function proofValueLabel(row: EvalRow): string {
 
 function baselineValueLabel(row: EvalRow): string {
   if (typeof row.baseline.value === "number") return formatValue(row.baseline.value, "number");
-  return isBaselineExcluded(row) ? "no parseable answer" : "no answer";
+  if (isBaselineExcluded(row)) return "no parseable answer";
+  return row.baseline.ok ? "non-numeric answer" : "no answer";
 }
 
 function EvalContent({ payload }: { payload: EvalPayload }) {
@@ -413,7 +414,7 @@ function EvalContent({ payload }: { payload: EvalPayload }) {
               <span className="h-2 w-2 rounded-full bg-green" /> ProofSheet
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-line-2" /> Single-shot baseline
+              <span className="h-2 w-2 rounded-full bg-muted/70" /> Single-shot baseline
             </span>
             <span className="mono">pass = {TOLERANCE_LABEL}</span>
           </div>
@@ -520,7 +521,7 @@ function CompareRow({
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <div className="text-[12.5px] font-medium text-ink-2">{label}</div>
-        <div className="mono text-[11px] text-faint">{detail}</div>
+        <div className="mono text-[11px] text-muted">{detail}</div>
       </div>
       <div className="mt-2 space-y-2">
         <BarLine name={ours.name} value={ours.value} total={ours.total} pct={ours.pct} strong />
@@ -533,11 +534,11 @@ function CompareRow({
 function BarLine({ name, value, total, pct, strong = false }: { name: string; value: number; total: number; pct: number; strong?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <div className={`w-[150px] shrink-0 truncate text-[11.5px] ${strong ? "font-medium text-ink" : "text-muted"}`} title={name}>
+      <div className={`w-[190px] shrink-0 truncate text-[11.5px] ${strong ? "font-medium text-ink" : "text-muted"}`} title={name}>
         {name}
       </div>
       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-paper-2">
-        <div className={`h-full rounded-full ${strong ? "bg-green" : "bg-line-2"}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full ${strong ? "bg-green" : "bg-muted/70"}`} style={{ width: `${pct}%` }} />
       </div>
       <div className={`mono w-[68px] shrink-0 text-right text-[11.5px] ${strong ? "font-semibold text-ink" : "text-muted"}`}>
         {value}/{total}
@@ -586,7 +587,7 @@ function ModelRouting({ totals, excluded }: { totals: EvalTotals; excluded: numb
 function ModelGroup({ title, entries }: { title: string; entries: [string, number][] }) {
   return (
     <div>
-      <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">{title}</div>
+      <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">{title}</div>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {entries.length === 0 && <span className="text-[12px] text-muted">Not captured in this results file.</span>}
         {entries.map(([model, count]) => (
@@ -790,12 +791,12 @@ function ResultRow({
           {dedupedShown && (
             <div className="mono mt-0.5 text-[10.5px] text-muted">de-duped {formatValue(row.proofsheet.dedupedValue as number, "number")}</div>
           )}
-          <div className="mono mt-0.5 text-[10px] text-faint">{formatMs(row.proofsheet.latencyMs)}</div>
+          <div className="mono mt-0.5 text-[10px] text-muted">{formatMs(row.proofsheet.latencyMs)}</div>
         </td>
         <td className="whitespace-nowrap px-3 py-3 align-top">
           <Verdict ok={row.baseline.correct} warn={excluded} okLabel="Correct" failLabel={excluded ? "Excluded" : "Wrong"} />
           <div className="mono mt-1 text-[11.5px] text-ink">{baselineValueLabel(row)}</div>
-          <div className="mono mt-0.5 text-[10px] text-faint">{formatMs(row.baseline.latencyMs)}</div>
+          <div className="mono mt-0.5 text-[10px] text-muted">{formatMs(row.baseline.latencyMs)}</div>
         </td>
         <td className="whitespace-nowrap px-3 py-3 align-top">
           {row.trap ? (
@@ -807,12 +808,10 @@ function ResultRow({
               >
                 {trapLabel}
               </span>
-              <div className={`mono text-[10px] ${excluded || baselineTrapLabel === "silent" ? "text-faint" : "text-muted"}`}>
-                baseline {baselineTrapLabel}
-              </div>
+              <div className="mono text-[10px] text-muted">baseline {baselineTrapLabel}</div>
             </div>
           ) : (
-            <span className="text-faint">—</span>
+            <span className="text-muted/60">—</span>
           )}
         </td>
         <td className="px-3 py-3 text-right align-top">
@@ -885,7 +884,7 @@ function MobileResultCard({ row, open, onToggle }: { row: EvalRow; open: boolean
         {row.trap && (
           <div className="mono mt-2 flex flex-wrap items-center gap-2 text-[10px]">
             <span className={`rounded-md px-1.5 py-0.5 font-medium ${trapHandled ? "bg-green-tint text-green" : "bg-amber-tint text-amber"}`}>{trapLabel}</span>
-            <span className="text-faint">baseline {excluded ? "excluded" : dupTrap ? (row.baseline.mentionsTrap ? "mentions" : "silent") : row.baseline.correct ? "handled" : "silent"}</span>
+            <span className="text-muted">baseline {excluded ? "excluded" : dupTrap ? (row.baseline.mentionsTrap ? "mentions" : "silent") : row.baseline.correct ? "handled" : "silent"}</span>
           </div>
         )}
       </button>
@@ -903,7 +902,7 @@ function RowDetails({ row }: { row: EvalRow }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <div>
-        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">Baseline reasoning</div>
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">Baseline reasoning</div>
         {excluded && (
           <p className="mt-1 text-[11.5px] font-medium text-amber">
             No parseable numeric answer after 3 attempts — excluded from baseline accuracy, not counted as wrong.
@@ -915,7 +914,7 @@ function RowDetails({ row }: { row: EvalRow }) {
         )}
       </div>
       <div>
-        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">ProofSheet route</div>
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">ProofSheet route</div>
         <div className="mt-1 flex flex-wrap gap-1.5">
           {(row.proofsheet.models ?? []).length === 0 && <span className="text-[12px] text-muted">No model recorded.</span>}
           {(row.proofsheet.models ?? []).map((m) => (
@@ -934,7 +933,7 @@ function RowDetails({ row }: { row: EvalRow }) {
         )}
       </div>
       <div>
-        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">Trap &amp; scenario</div>
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">Trap &amp; scenario</div>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{row.trap ?? "Not a trap question — a direct computation."}</p>
         {typeof row.proofsheet.dedupedValue === "number" && row.proofsheet.flaggedDuplicates && (
           <p className="mono mt-2 text-[10.5px] text-muted">

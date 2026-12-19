@@ -89,8 +89,8 @@ export default function DataTable({ dataset, highlightRows, activeFlagId, onClea
             {shown.map((row) => {
               const hot = highlightSet.has(row.__row);
               return (
-                <tr key={row.__row} className={`border-b border-line/70 last:border-b-0 ${hot ? "bg-amber-tint/80 hover:bg-amber-tint" : "hover:bg-paper-2/40"}`}>
-                  <td className={`mono whitespace-nowrap px-3 py-2 text-[10.5px] ${hot ? "font-semibold text-amber" : "text-faint"}`}>{rowNumberLabel(row.__row)}</td>
+                <tr key={row.__row} className={`border-b border-line/70 last:border-b-0 ${hot ? "bg-[rgba(255,180,84,0.16)] hover:bg-[rgba(255,180,84,0.22)]" : "hover:bg-paper-2/40"}`}>
+                  <td className={`mono whitespace-nowrap px-3 py-2 text-[10.5px] ${hot ? "border-l-2 border-amber font-semibold text-amber" : "text-faint"}`}>{rowNumberLabel(row.__row)}</td>
                   {dataset.columns.map((c) => {
                     const v = String(row[c] ?? "");
                     return (
