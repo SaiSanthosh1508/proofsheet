@@ -2,7 +2,7 @@
   "name": "proofsheet",
   "version": "0.1.0",
   "private": true,
-  "description": "Ask your spreadsheet anything. Every number comes with receipts.",
+  "description": "Your AI said this about your data. Every number comes with receipts. Audit any AI answer about a spreadsheet, or ask the file yourself.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

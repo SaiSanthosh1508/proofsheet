@@ -6,19 +6,23 @@ Deadline: **Mon 21 Dec 2026, 04:59 UTC = 10:29 AM IST**. Target: submit **Sunday
 
 **Project name:** `ProofSheet`
 
-**Project description (176 / 180 chars):**
-> Finance and audit teams ask messy spreadsheets questions in plain English. ProofSheet computes numbers locally, cites source rows, and flags dirty data that changes the answer.
+**Project description (168 / 180 chars):**
+> Audit any AI answer about a spreadsheet, or ask the file yourself. Every number is recomputed locally, each claim stamped verified, wrong or unsupported, with receipts.
+
+**Overview (leads with AI-answer audit):**
+> ProofSheet audits AI answers about spreadsheets. Paste an AI answer about a CSV/XLSX — or pull a live one-shot answer from Nexus Auto — and ProofSheet extracts every numeric claim, writes pandas checks, recomputes each claim locally in the browser, and stamps it Verified, Wrong or Unsupported, with the claimed value, what the file actually says, the delta, the de-duplicated value when it matters, and a paper receipt (source rows + executed code). Or ask the file yourself for a grounded answer with a one-click As recorded vs De-duplicated comparison. Built on Fireworks Nexus Auto (open-weight only).
 
 **Public GitHub repository:** https://github.com/santhosh-latentforce/proofsheet
 
-**Live project URL:** https://quick-dune-iyican5.tmp.now — claimed Vercel production deployment (verified 200 for `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` → served `deepseek-v4p1-flash-1214-ultrafast`)
+**Live project URL:** https://agile-ridge-wxs5t53.tmp.now — Vercel production deployment with Audit mode (verified 200 for `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` → served `deepseek-v4p1-flash-1214-ultrafast`)
 
-**Technologies and prior work (≤1000 chars):**
-> Built from scratch during build week (19–20 Dec 2026) with OpenCode connected to Fireworks Nexus (`nexus opencode`, model `auto`, open-weight models only). No starter repo or prior code was used.
-> Stack: Next.js 16, React 19, TypeScript, Tailwind CSS v4, Geist fonts, Recharts, lucide-react, PapaParse (CSV), SheetJS (XLSX), Pyodide (Python 3.14 + pandas 3.0 running in the browser), tsx for scripts.
-> Server: one Next.js route (`/api/nexus`) proxying Fireworks `chat/completions` with `model: "auto"`; the API key stays server-side.
-> Datasets (bundled, public): Defra spending over £25,000 March 2024 (OGL v3.0, re-encoded UTF-8), HM Treasury spending over £25,000 January 2019 (OGL v3.0), NYC 311 service requests sample of 1,500 rows (NYC Open Data). Eval questions and ground-truth pandas references are in `eval/questions.json`.
-> AI assistance disclosed: code written with OpenCode + Nexus Auto; demo video narrated by the builder in his own voice.
+**Technologies and prior work (992 / 1000 chars):**
+> Built from scratch during build week (19–20 Dec 2026) with OpenCode + Fireworks Nexus (`nexus opencode`, model `auto`, open-weight only). No starter repo or prior code.
+> Stack: Next.js 16, React 19, TypeScript, Tailwind v4, Geist, Recharts, lucide-react, PapaParse (CSV), SheetJS (XLSX), Pyodide (Python 3.14 + pandas 3.0 in browser), tsx.
+> Server: one Next.js route (`/api/nexus`) proxying Fireworks `chat/completions` with `model: "auto"`; key stays server-side.
+> Product: (1) Audit an AI answer — extract numeric claims, generate `check_claims(df)` pandas code, run in Pyodide, stamp Verified/Wrong/Unsupported with receipts; (2) Ask the file — plan → code → local pandas → grounded narrative + duplicate scenario.
+> Datasets: Defra spend Mar 2024 (OGL v3.0), HM Treasury spend Jan 2019 (OGL v3.0), NYC 311 sample 1,500 rows (NYC Open Data). Eval ground truth in `eval/questions.json`.
+> AI disclosure: code written with OpenCode + Nexus Auto; demo video narrated by the builder in his own voice.
 
 **This project uses paid APIs:** Yes — Fireworks Nexus API (covered by the buildathon Nexus pass/credits).
 
@@ -45,7 +49,7 @@ LinkedIn / X / Discord — add or mark "don't have". (Personal step for Rishik.)
 - Human speaker, own voice (no AI voiceover — disqualifies). Aim 4:00, hard stop 5:00.
 - Script + shot list: `DEMO_SCRIPT.md`.
 - Must include: problem + who it affects · walkthrough of design and how Nexus was used (OpenCode, `auto`, open-weight) · live run with a real input on screen · the sentence **"My favorite feature about Fireworks Nexus is…"** with an example from the build.
-- Suggested hero run: Defra Mar 2024 sample → *"What is the total Amount across all rows in this file?"* → grounded answer → duplicate banner (+£3,286,500.19 / +0.8%) → toggle De-duplicated (£408,005,849.81) → click chip → receipt (source rows + code) → Audit trail route table → `/eval` page numbers.
+- Suggested hero run: Defra Mar 2024 sample → **Audit an AI answer** → **Get a live AI answer to audit** (1 of 6 claims don't hold up: 5 verified, 1 wrong — the total, off by £479,826) → **Receipt** on the wrong claim (source rows + code) → switch to **Ask the file** → *"What is the total Amount across all rows in this file?"* → duplicate banner (+£3,286,500.19 / +0.8%) → toggle De-duplicated (£408,005,849.81) → Audit trail route table → `/eval` page numbers. Fallback: **Try a sample AI answer** (3 of 8 claims don't hold up: 2 wrong, 1 unsupported).
 
 ## 6. Review + submit (tab 5)
 
@@ -58,7 +62,7 @@ LinkedIn / X / Discord — add or mark "don't have". (Personal step for Rishik.)
 
 ## 7. Live URL deployment
 
-**Live URL:** https://quick-dune-iyican5.tmp.now — claimed Vercel production deployment (project under `saisanthosh1508`). Verified: `/`, `/eval`, `/pyodide/pyodide.js`, bundled datasets, `/eval-results.json` and `POST /api/nexus` all return 200 (API served `deepseek-v4p1-flash-1214-ultrafast` → "pong").
+**Live URL:** https://agile-ridge-wxs5t53.tmp.now — fresh Vercel production deployment with **Audit mode** (supersedes the earlier temporary deployment). Verified: `/`, `/eval`, `/pyodide/pyodide.js`, bundled datasets, `/eval-results.json` and `POST /api/nexus` all return 200 (API served `deepseek-v4p1-flash-1214-ultrafast` → "pong"). **Claim this deployment** from the Vercel claim link Rishik received in chat before it expires (~55 minutes from creation); if it expires, redeploy with the command below.
 
 If a redeploy is needed after further commits:
 
@@ -67,11 +71,18 @@ cd /Users/saisanthosh/Documents/nexus-hackathon
 npx vercel --prod --yes --env FIREWORKS_API_KEY="$(python3 -c "import json;print(json.load(open('$HOME/.config/opencode/opencode.json'))['provider']['nexus-fireworks']['options']['apiKey'])")"
 ```
 
-Re-verify after any deploy: landing 200, `/pyodide/pyodide.js` 200, `/eval` loads the frozen results, `POST /api/nexus` returns content + `servedModel`. Keep README + dashboard live URL in sync.
+Re-verify after any deploy: landing 200 and contains *"Your AI said this about your data"*, `/pyodide/pyodide.js` 200, `/eval` loads the frozen results, `POST /api/nexus` returns content + `servedModel`. Keep README + dashboard live URL in sync.
 
 ## 8. Proof screenshots (docs/screenshots/, 1440×900, dark Audit Terminal UI)
 
-- [x] `01-landing.png` — landing with real-data paper specimen (recorded £411,292,350 vs de-duplicated £408,005,849.81; £479,826 baseline miss)
+**Audit mode (new dimension):**
+- [x] `13-landing-audited.png` — new landing hero + audited paper specimen: AI said £410,812,523.75 → file £411,292,350.00 → de-duplicated £408,005,849.81 → ✗ WRONG by £479,826 · 39 duplicate rows
+- [x] `10-audit-mode-sample.png` — Audit mode, sample AI answer: **3 of 8 claims don't hold up** (5 verified, 2 wrong, 1 unsupported); WRONG total claimed £410,812,523.75 vs file £411,292,350.00 (−£479,826.25, −0.12%), de-duplicated £408,005,849.81
+- [x] `11-audit-mode-live.png` — Audit mode, live one-shot answer: **1 of 6 claims don't hold up** (5 verified, 1 wrong, 0 unsupported); WRONG total claimed £410,812,524 vs file £411,292,350, de-duplicated £408,005,849.81
+- [x] `12-audit-receipt.png` — paper receipt for the wrong claim: £411,292,350.00, basis *as recorded · 2,249 rows*, source rows, executed code
+
+**Ask mode (frozen eval unchanged):**
+- [x] `01-landing.png` — earlier Ask-mode landing with real-data paper specimen (kept)
 - [x] `02-workspace-flags.png` — Defra workspace: deterministic flags + composer
 - [x] `03-pipeline-running.png` — stepper mid-run (Plan → Code → Run → Duplicates → Ground)
 - [x] `04-answer-recorded.png` — answer as recorded: discrepancy banner (+£3,286,500.19 / +0.8%), grounded chips, £411,292,350

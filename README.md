@@ -1,14 +1,13 @@
 # ProofSheet
 
-**Ask your spreadsheet anything. Every number comes with receipts.**
+**Your AI said this about your data. Every number comes with receipts.**
 
-ProofSheet is an audit-grade spreadsheet analyst for finance ops and internal audit teams. Drop a messy CSV or XLSX, ask a question in plain English, and get an answer where:
+ProofSheet is an audit-grade spreadsheet analyst for finance ops and internal audit teams. Drop a messy CSV or XLSX and use it two ways:
 
-- every number is **computed locally in your browser** (Python + pandas in a WebAssembly sandbox — your file's rows never leave the device; only the column profile and a few sample values go to the model),
-- every figure is **traced to the source rows and the exact code** that produced it (click any number for its receipt),
-- dirty data that changes the answer is **flagged and quantified, never silently guessed** — including a one-click *As recorded* vs *De-duplicated* comparison computed by running the same code on both versions of the file,
-- the language model **never types a number**: the narrative only contains placeholders that are filled from computed facts and validated before display,
-- every pipeline step is a separate **Fireworks Nexus Auto** call, with the served open-weight model, latency, tokens and cost shown in an audit trail.
+- **Audit an AI answer.** Paste any AI-generated answer about the file — or pull a live one-shot answer from Nexus Auto. ProofSheet extracts every numeric claim, writes pandas checks, recomputes each claim locally in the browser, and stamps it **Verified**, **Wrong** or **Unsupported** — with the claimed value, what the file actually says, the delta, the de-duplicated value when it matters, and a paper receipt (source rows + executed code).
+- **Ask the file yourself.** Ask a question in plain English and get a grounded answer where every number is **computed locally in your browser** (Python + pandas in a WebAssembly sandbox — your file's rows never leave the device; only the column profile and a few sample values go to the model), every figure is **traced to the source rows and the exact code** that produced it, and dirty data that changes the answer is **flagged and quantified, never silently guessed** — including a one-click *As recorded* vs *De-duplicated* comparison computed by running the same code on both versions of the file.
+
+In both modes the language model **never types a number**: the narrative only contains placeholders filled from computed facts and validated before display, and every step is a separate **Fireworks Nexus Auto** call with the served open-weight model, latency, tokens and cost shown in an audit trail.
 
 Built for the **Fireworks Ultra-fast Buildathon** (Indie track · open-weight models only · Nexus Auto).
 
@@ -22,10 +21,11 @@ Built for the **Fireworks Ultra-fast Buildathon** (Indie track · open-weight mo
 
 ## Live demo
 
-- App: **https://quick-dune-iyican5.tmp.now** — claimed Vercel production deployment (verified: `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` all return 200)
-- Eval report: **https://quick-dune-iyican5.tmp.now/eval** — static report generated from `public/eval-results.json`
+- App: **https://agile-ridge-wxs5t53.tmp.now** — Vercel production deployment (verified: `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` all return 200)
+- Eval report: **https://agile-ridge-wxs5t53.tmp.now/eval** — static report generated from `public/eval-results.json`
 - Source: **https://github.com/santhosh-latentforce/proofsheet**
-- Try the bundled **Defra spend · Mar 2024** sample (2,249 rows, 39 exact duplicate rows worth £3.29M / +0.8%) and ask *"What is the total Amount across all rows in this file?"*
+- **Audit mode:** load the bundled **Defra spend · Mar 2024** sample (2,249 rows, 39 exact duplicate rows worth £3.29M / +0.8%), switch the composer to **Audit an AI answer**, and click **Try a sample AI answer** (or **Get a live AI answer to audit**).
+- **Ask mode:** on the same sample, ask *"What is the total Amount across all rows in this file?"*
 
 ## Screenshots — Audit Terminal UI
 
@@ -33,12 +33,13 @@ Dark obsidian canvas, lime `#c8f560` + mint `#3ef0a8` accents, amber discrepancy
 
 | | |
 | --- | --- |
-| ![Landing](docs/screenshots/01-landing.png) **Landing** — real-data specimen on a paper receipt; recorded vs de-duplicated total and the £479,826 baseline miss | ![Workspace](docs/screenshots/02-workspace-flags.png) **Workspace** — deterministic flags before any model call (39 duplicate rows, missing values, negatives, name variants) |
-| ![As recorded](docs/screenshots/04-answer-recorded.png) **As recorded** — ledger discrepancy banner (+£3,286,500.19 / +0.8%), grounded lime chips, £411,292,350 | ![De-duplicated](docs/screenshots/05-answer-deduped.png) **De-duplicated** — same code on the de-duplicated file: £408,005,849.81, 2,210 rows, £184,618.03 average |
-| ![Receipt](docs/screenshots/06-receipt-drawer.png) **Receipt** — paper drawer with traced source rows, basis, and the executed pandas code | ![Audit trail](docs/screenshots/07-audit-trail.png) **Audit trail** — Nexus Auto route table (served model, tokens, cost, status), plan, code, result JSON |
+| ![Landing](docs/screenshots/13-landing-audited.png) **Landing** — audited specimen on a paper receipt: AI said £410,812,523.75, the file computes £411,292,350.00, ✗ WRONG by £479,826 | ![Audit mode — sample](docs/screenshots/10-audit-mode-sample.png) **Audit mode (sample answer)** — 3 of 8 claims don't hold up: 5 verified, 2 wrong, 1 unsupported; WRONG total with delta and de-duplicated value |
+| ![Audit mode — live](docs/screenshots/11-audit-mode-live.png) **Audit mode (live one-shot answer)** — a live Nexus Auto answer audited to 5 verified / 1 wrong; the wrong claim is the headline total | ![Audit receipt](docs/screenshots/12-audit-receipt.png) **Audit receipt** — paper receipt for a wrong claim: computed value £411,292,350.00, source rows, executed code |
+| ![As recorded](docs/screenshots/04-answer-recorded.png) **Ask mode — as recorded** — ledger discrepancy banner (+£3,286,500.19 / +0.8%), grounded lime chips, £411,292,350 | ![De-duplicated](docs/screenshots/05-answer-deduped.png) **Ask mode — de-duplicated** — same code on the de-duplicated file: £408,005,849.81, 2,210 rows, £184,618.03 average |
+| ![Receipt](docs/screenshots/06-receipt-drawer.png) **Ask receipt** — paper drawer with traced source rows, basis, and the executed pandas code | ![Audit trail](docs/screenshots/07-audit-trail.png) **Audit trail** — Nexus Auto route table (served model, tokens, cost, status), plan, code, result JSON |
 | ![Eval](docs/screenshots/08-eval.png) **Eval** — `/eval` report: 18/18 vs 13/17 answered, traps 4/4 vs 2/3, 4.05s vs 7.89s | ![Data](docs/screenshots/09-data-flags.png) **Data** — flag details with the duplicate rows highlighted (`Highlighted only · 64`) |
 
-More: [`docs/screenshots/03-pipeline-running.png`](docs/screenshots/03-pipeline-running.png) — pipeline stepper mid-run (Plan → Code → Run → Duplicates → Ground).
+More captures: [`01-landing.png`](docs/screenshots/01-landing.png) (earlier Ask-mode landing), [`02-workspace-flags.png`](docs/screenshots/02-workspace-flags.png) (deterministic flags before any model call), [`03-pipeline-running.png`](docs/screenshots/03-pipeline-running.png) (Ask-mode stepper mid-run).
 
 ## How it works
 
@@ -58,11 +59,21 @@ Browser (Next.js client)                                      Server (one route)
 └──────────────────────────────────────────────────────────┘
 ```
 
+Audit mode (`lib/claims.ts`) shares the same proxy, profiler and Pyodide sandbox:
+
+```
+AI answer text ─► extract claims (Nexus Auto, strict JSON)
+               ─► check_claims(df) (Nexus Auto, pandas code)
+               ─► run locally in Pyodide ─► verify contract / repair (max 2)
+               ─► re-run same checks on de-duplicated copy
+               ─► stamp Verified / Wrong / Unsupported + paper receipt + audit route
+```
+
 ### 1. Deterministic profiler (no model involved)
 
 Runs in milliseconds on load: type inference, missing and sentinel values (`Not set`, `N/A`, `-`…), exact duplicate rows with amount impact, mixed date formats, negative amounts, and near-duplicate category variants (e.g. `Expense` vs `EXPENSE`). Flags are split into **material** and **info**, and each one links to the exact rows in the Data tab.
 
-### 2. Nexus Auto pipeline (`lib/pipeline.ts`)
+### 2. Ask mode — grounded answers (`lib/pipeline.ts`)
 
 | Step | What it does | Output contract |
 | --- | --- | --- |
@@ -76,14 +87,29 @@ Runs in milliseconds on load: type inference, missing and sentinel values (`Not 
 
 Each step is a **separate** `auto` call, so Nexus Auto genuinely routes per step (in the frozen eval run it served `deepseek-v4p1-flash-1214-ultrafast` for 18 of the 19 ProofSheet steps and `glm-5p3` for one). The served model is read from the `X-Firerouter-Served-Model` response header and shown in the route bar and audit trail.
 
-### 3. Why the numbers are trustworthy
+### 3. Audit mode — verify any AI answer (`lib/claims.ts`)
+
+Paste any AI-generated answer about the file, or click **Get a live AI answer to audit** (one-shot Nexus Auto call with the profile + 20 sample rows, no code execution — the usual "ask a chatbot about my CSV" workflow). Then:
+
+| Step | What it does | Output contract |
+| --- | --- | --- |
+| Extract claims | Nexus Auto reads the answer and lists every quantitative claim (totals, subtotals, averages, counts, percentages, largest/smallest values, differences) | strict JSON `{claims: [{id, text, quantity, value, format}]}` |
+| Write checks | Nexus Auto writes `check_claims(df)` using pandas, numpy and the standard library | code only |
+| Execute | Runs in Pyodide locally — `df` contains only the real data columns (no `__row`), so `df.duplicated()` works on the file's own columns | list of `{id, computed, explanation, source_rows}` |
+| Verify / repair | Same contract checks and traceback repair loop as Ask mode (max 2 attempts) | corrected code |
+| De-duplicated | The same check code runs on the exact-duplicate-free copy; a wrong claim shows the de-duplicated value when it differs | no extra LLM call |
+| Stamp verdict | **Verified** when `\|claimed − computed\| ≤ max(0.5, 0.1% of computed)`; **Wrong** otherwise; **Unsupported** when the check cannot compute the claim from the file | verdict header + counts + per-claim receipt |
+
+Each claim card shows the quoted claim, how it was computed, **claimed** vs **file says**, the signed delta and percent, the de-duplicated value when it matters, the source-row count, and a **Receipt** button that opens the paper drawer with the rows and the executed verification code. The verdict header summarises e.g. *"3 of 8 claims don't hold up: 2 wrong, 1 unsupported"* and names the biggest miss. The Audit trail tab keeps the audit route (served model, latency, tokens, cost per call) and the verification code. If claim extraction returns no claims, a deterministic regex fallback pulls the numbers straight from the answer text.
+
+### 4. Why the numbers are trustworthy
 
 - **Grounded narrative:** the narrator only receives computed facts with ids. Its text is rejected if it contains any digit, currency symbol or percent sign outside a `[[id]]` placeholder, or references a missing fact. One retry is allowed; otherwise the UI shows a deterministic template and labels it *Template fallback*.
 - **Receipts:** every value chip opens a drawer with the source rows (row numbers match spreadsheet rows, header = row 1), the executed Python code, assumptions and the scenario used.
 - **Materiality:** when exact duplicates move the headline by ≥0.5% (or any count), a banner quantifies the difference and offers *As recorded* vs *De-duplicated*. Both scenarios are computed, not estimated.
 - **Audit trail:** route table (step, attempt, served model, latency, prompt/completion tokens, cost), analysis plan, executed code, computed result JSON, data-quality flags, and a downloadable Markdown report.
 
-### 4. Privacy
+### 5. Privacy
 
 The CSV/XLSX is parsed, profiled and computed entirely in the browser. Only the dataset **profile** (column names, types, missing counts, a few sample values), the question, generated code (for repair) and computed fact labels/values are sent through `/api/nexus` to Fireworks. No raw rows are uploaded. The API key lives only in the server route (`FIREWORKS_API_KEY`), never in the client bundle.
 
@@ -115,6 +141,7 @@ Scripts:
 | `npm run dev` | Local app (Next.js dev server) |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run smoke -- [file] "[question]"` | Run the full pipeline headless in Node (Pyodide + Nexus Auto) on a bundled dataset |
+| `npx tsx scripts/audit-smoke.ts "[optional AI answer]"` | Run Audit mode headless in Node on the Defra sample (extract claims → `check_claims(df)` → verdict) |
 | `npm run eval` | Reproduce the evaluation table (18 questions, baseline vs ProofSheet) |
 
 The first page load warms the local sandbox (Pyodide + pandas, ~20 MB served from `/pyodide/`); the landing page shows progress and the engine is ready before you finish reading it. `.env.local` is gitignored; never commit keys.
@@ -180,6 +207,17 @@ What the eval shows, and what it does not:
 - Cost is higher for ProofSheet (3–4 calls vs 1–3); latency is ~4–6s per answer end-to-end, including local execution. Baseline total cost is not tracked.
 - An interactive version of this table is served by the app at `/eval` (`app/eval/page.tsx`).
 
+### Audit mode — verified runs
+
+Two verified runs on the bundled **Defra spend · Mar 2024** file (2,249 rows, 39 exact duplicate rows):
+
+| Run | AI answer audited | Verdict | Detail |
+| --- | --- | --- | --- |
+| **Sample answer** (bundled in `lib/samples.ts`) | "…totals £410,812,523.75 across 2,249 rows. The average Amount per row was £182,665.00 … spending grew 4.2% year on year." | **3 of 8 claims don't hold up** — 5 verified, 2 wrong, 1 unsupported | Total: claimed £410,812,523.75 vs file £411,292,350.00 → −£479,826.25 (−0.12%); de-duplicated £408,005,849.81. Average: claimed £182,665.00 vs £182,877.88 → −£212.88 (−0.12%); de-duplicated £184,618.03. Unsupported: "spending grew 4.2% year on year" cannot be derived from this file. Verified: 2,249 rows, 10 negative rows, −£13,883,343.94, £20,376,695 largest payment, 39 duplicate rows. |
+| **Live one-shot answer** (Nexus Auto, profile + 20 sample rows, one call) | Model answered "…approximately £410,812,524 … includes 39 duplicate rows …" | **1 of 6 claims don't hold up** — 5 verified, 1 wrong, 0 unsupported | End-to-end 3.23 s, 2 Nexus calls (extract claims → check), served `deepseek-v4p1-flash-1214-ultrafast`. The wrong claim is the headline total: claimed £410,812,524 vs file £411,292,350 → −£479,826 (−0.12%); de-duplicated £408,005,849.81. Verified: 2,249 rows, 39 duplicate rows adding £3,286,500.19, 10 negative amounts, −£13,883,343.94. |
+
+The same wrong total appears in the frozen Ask-mode evaluation above: the single-shot baseline was told about the duplicate impact and still answered £410,812,523.75 (D1). Audit mode turns that failure into a graded claim with a receipt.
+
 ## Datasets (bundled, public)
 
 | File | Source | Notes |
@@ -192,7 +230,10 @@ Upload your own CSV or XLSX with the dropzone; everything stays on your device.
 
 ## Limitations & failure modes (honest list)
 
-- **Open-weight code generation can fail.** The pipeline validates the result contract and repairs Python errors with up to two retries, then surfaces the error with a retry button. Complex multi-step questions may still fail or need rephrasing.
+- **Open-weight code generation can fail.** Both Ask mode and Audit mode validate their result contracts and repair Python errors with up to two retries, then surface the error with a retry button. Complex multi-step questions may still fail or need rephrasing.
+- **Audit mode grades numeric claims only.** Qualitative assertions (causes, recommendations, "this is risky") and non-numeric statements are not graded — only the quantities extracted from the answer are recomputed. An answer with no numeric claims returns "No numeric claims were found".
+- **Audit verdict tolerance and Unsupported.** A claim is **Verified** when `|claimed − computed| ≤ max(0.5, 0.1% of computed)`, otherwise **Wrong**; a claim the check code cannot compute from the file (external facts, forecasts, unmatched columns) is stamped **Unsupported** rather than guessed. Percentages are compared in percentage points, and "approximately X" answers are graded on the stated number.
+- **The live one-shot answer is deliberately one call** with the profile and 20 sample rows — the usual "ask a chatbot about my CSV" workflow — so it can miss the same way the eval baseline did; the audit is what catches it.
 - **Exact duplicates only.** The profiler detects rows that are identical across all columns; it does not fuzzy-match near-duplicates. Name variants are flagged (normalised case/punctuation/legal suffixes) but not merged automatically.
 - **Scenario materiality threshold.** A duplicate comparison is shown when the headline moves ≥0.5% (or a count changes). Below that, the de-duplicated result is not displayed.
 - **Date order.** Slash dates are parsed `dayfirst=True` when the profile says so (e.g. DD/MM/YYYY in UK government files); fully ambiguous slash dates could be misread. Mixed formats in one column are flagged.
@@ -206,13 +247,15 @@ Upload your own CSV or XLSX with the dropzone; everything stays on your device.
 
 ```
 app/            layout, landing page, /api/nexus proxy, /eval (static evaluation report)
-components/     Workspace, Landing, AnswerCard, ResultChart/Table, PipelineStepper,
-                FlagsPanel, ReceiptsDrawer, AuditTrail, DataTable, RouteBar, Logo
-lib/            types, parse (CSV/XLSX), profiler, prompts, pipeline, pyexec,
+components/     Workspace, Landing, AnswerCard, AuditCard (audit verdict + claims),
+                ResultChart/Table, PipelineStepper, FlagsPanel, ReceiptsDrawer,
+                AuditTrail, DataTable, RouteBar, Logo
+lib/            types, parse (CSV/XLSX), profiler, prompts, pipeline (Ask mode),
+                claims (Audit mode: claim extraction, check_claims, verdicts), pyexec,
                 pyodideRunner (browser), nodeRunner (scripts), nexusClient/nexusDirect,
                 format, report, samples
 eval/           questions.json, run.ts, results.json, results.md
-scripts/        copy-pyodide.mjs, smoke.ts
+scripts/        copy-pyodide.mjs, smoke.ts, audit-smoke.ts
 public/         datasets/, pyodide/ (generated by postinstall, gitignored), eval-results.json
 docs/           SUBMISSION.md (submission packet), screenshots/
 PLAN.md         product & engineering plan written before implementation
