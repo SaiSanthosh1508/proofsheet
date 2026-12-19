@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, BadgeCheck, ChevronDown, ReceiptText, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, BadgeCheck, ChevronDown, ReceiptText } from "lucide-react";
 import { formatValue } from "@/lib/format";
 import type { Answer, Currency, Dataset, Fact, Kpi } from "@/lib/types";
 import ResultChart from "./ResultChart";
@@ -160,15 +160,12 @@ export default function AnswerCard({ answer, dataset, scenario, onScenarioChange
             }`}
             title={
               narrative.grounded
-                ? "Narrative only uses placeholder references to computed facts; no typed digits."
+                ? "Narrative only uses placeholder references to computed facts; no typed digits. Computed locally with pandas in your browser."
                 : "Narrative validator rejected the model output; showing a deterministic template instead."
             }
           >
             {narrative.grounded ? <BadgeCheck className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
             {narrative.grounded ? "Every figure computed" : "Template fallback"}
-          </span>
-          <span className="mono inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.08em] text-muted">
-            <ShieldCheck className="h-3 w-3 text-mint" /> Local sandbox · file never uploaded
           </span>
           {scenario === "deduped" && (
             <span className="mono inline-flex items-center rounded-full border border-mint-line bg-mint/10 px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.08em] text-mint">

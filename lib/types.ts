@@ -17,7 +17,7 @@ export interface ColumnProfile {
   variants?: { normalized: string; raw: string[]; rows: number }[];
 }
 
-export type FlagKind = "duplicates" | "missing" | "date_formats" | "variants" | "negatives";
+export type FlagKind = "duplicates" | "missing" | "date_formats" | "variants" | "negatives" | "truncation" | "header_repeat" | "total_mismatch";
 
 export interface Flag {
   id: string;

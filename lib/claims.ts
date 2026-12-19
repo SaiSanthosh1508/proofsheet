@@ -164,6 +164,15 @@ function logStep(step: StepLog["step"], attempt: number, resp: { servedModel: st
   return { step, attempt, model: resp.servedModel, latencyMs: resp.latencyMs, promptTokens: resp.promptTokens, completionTokens: resp.completionTokens, costUsd: resp.costUsd, ok };
 }
 
+export function judgeClaim(claimed: number, computed: number | null): { verdict: ClaimVerdict; delta: number | null; pct: number | null } {
+  if (computed === null) return { verdict: "unsupported", delta: null, pct: null };
+  const delta = claimed - computed;
+  const pct = Math.abs(computed) > 1e-12 ? (delta / Math.abs(computed)) * 100 : delta === 0 ? 0 : 100;
+  // Verified within half a unit or 0.1% of the computed value — tight enough that a £480k miss on a £411M total fails.
+  const tol = Math.max(0.5, Math.abs(computed) * 0.001);
+  return { verdict: Math.abs(delta) <= tol ? "verified" : "wrong", delta, pct };
+}
+
 export async function auditAnswer(dataset: Dataset, answerText: string, deps: AuditDeps): Promise<AuditResult> {
   const t0 = Date.now();
   const steps: StepLog[] = [];
@@ -252,15 +261,7 @@ export async function auditAnswer(dataset: Dataset, answerText: string, deps: Au
   const claims: AuditedClaim[] = rawClaims.map((rc) => {
     const ck = checkById.get(rc.id);
     const computed = ck?.computed ?? null;
-    let verdict: ClaimVerdict = "unsupported";
-    let delta: number | null = null;
-    let pct: number | null = null;
-    if (computed !== null) {
-      delta = rc.value - computed;
-      pct = Math.abs(computed) > 1e-12 ? (delta / Math.abs(computed)) * 100 : delta === 0 ? 0 : 100;
-      const tol = Math.max(0.5, Math.abs(computed) * 0.001);
-      verdict = Math.abs(delta) <= tol ? "verified" : "wrong";
-    }
+    const { verdict, delta, pct } = judgeClaim(rc.value, computed);
     const ded = dedupById.get(rc.id)?.computed ?? null;
     return {
       id: rc.id,

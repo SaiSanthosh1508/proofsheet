@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "postinstall": "node scripts/copy-pyodide.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
     "smoke": "tsx scripts/smoke.ts",
+    "audit:smoke": "tsx scripts/audit-smoke.ts",
     "eval": "tsx eval/run.ts"
   },
   "dependencies": {

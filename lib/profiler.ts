@@ -312,6 +312,76 @@ export function profileDataset(rows: Row[], columns: string[], opts: ProfileOpti
     }
   }
 
+  // Integrity checks: the silent failure classes that change reported numbers without raising an error.
+  const ROW_LIMITS = [65_536, 1_048_576];
+  const limit = ROW_LIMITS.find((l) => rows.length === l);
+  if (limit !== undefined) {
+    flags.push({
+      id: "truncation",
+      kind: "truncation",
+      severity: "material",
+      title: `Row count sits exactly on the ${limit.toLocaleString()}-row limit`,
+      detail: `The file has exactly ${limit.toLocaleString()} rows — the ${limit === 65_536 ? "legacy .xls" : ".xlsx"} row limit. When a source file exceeds that limit, the extra rows are dropped with no error. Confirm the source really stops here.`,
+      evidenceRows: [],
+    });
+  }
+
+  const headerLower = columns.map((c) => c.trim().toLowerCase());
+  const needMatches = Math.max(3, Math.ceil(columns.length * 0.6));
+  const headerRepeat: number[] = [];
+  rows.forEach((r, i) => {
+    let matches = 0;
+    columns.forEach((c, ci) => {
+      if (String(r[c] ?? "").trim().toLowerCase() === headerLower[ci]) matches++;
+    });
+    if (matches >= needMatches) headerRepeat.push(i);
+  });
+  if (headerRepeat.length > 0) {
+    flags.push({
+      id: "header_repeat",
+      kind: "header_repeat",
+      severity: "material",
+      title: `${headerRepeat.length} row${headerRepeat.length === 1 ? "" : "s"} repeat the header inside the data`,
+      detail: `A repeated header row is a classic copy-paste artifact. Row counts and category totals double-count unless those rows are excluded.`,
+      evidenceRows: headerRepeat.slice(0, 200),
+    });
+  }
+
+  if (amountColumn) {
+    const isGrandTotal = (v: string) => /^grand\s+total$/i.test(v.trim());
+    const isTotal = (v: string) => /^total$/i.test(v.trim());
+    const labelCol = columns.find((c) => c !== amountColumn && rows.some((r, i) => isGrandTotal(String(r[c] ?? "")) || (i === rows.length - 1 && isTotal(String(r[c] ?? "")))));
+    const totalIdx = labelCol ? rows.findIndex((r, i) => isGrandTotal(String(r[labelCol] ?? "")) || (i === rows.length - 1 && isTotal(String(r[labelCol] ?? "")))) : -1;
+    if (labelCol && totalIdx >= 0) {
+      const stated = parseNumber(String(rows[totalIdx][amountColumn] ?? ""));
+      let sumOthers = 0;
+      let counted = 0;
+      rows.forEach((r, i) => {
+        if (i === totalIdx) return;
+        if (isGrandTotal(String(r[labelCol] ?? "")) || isTotal(String(r[labelCol] ?? ""))) return;
+        const n = parseNumber(String(r[amountColumn] ?? ""));
+        if (n !== null) {
+          sumOthers += n;
+          counted++;
+        }
+      });
+      if (stated !== null && counted > 1) {
+        const diff = stated - sumOthers;
+        const pct = Math.abs(sumOthers) > 1e-9 ? (diff / Math.abs(sumOthers)) * 100 : 0;
+        if (Math.abs(pct) > 0.5 || Math.abs(diff) > 1) {
+          flags.push({
+            id: `total_mismatch:${labelCol}`,
+            kind: "total_mismatch",
+            severity: "material",
+            title: `Stated total does not reconcile`,
+            detail: `The total row says ${formatValue(stated, "currency", currency)} but the other ${counted} rows sum to ${formatValue(sumOthers, "currency", currency)} — ${diff >= 0 ? "+" : "−"}${formatValue(Math.abs(diff), "currency", currency)} (${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(2)}%). A one-cell or range error in a total row is how spreadsheets quietly mislead.`,
+            evidenceRows: [totalIdx],
+          });
+        }
+      }
+    }
+  }
+
   const missingCandidates = profile
     .filter((p) => p.name !== amountColumn && p.missing / rows.length >= 0.05 && p.missing > 0 && p.type !== "empty")
     .sort((a, b) => b.missing - a.missing)
@@ -350,7 +420,7 @@ export function profileDataset(rows: Row[], columns: string[], opts: ProfileOpti
     });
   }
 
-  const order: Record<Flag["kind"], number> = { duplicates: 0, date_formats: 1, missing: 2, negatives: 3, variants: 4 };
+  const order: Record<Flag["kind"], number> = { duplicates: 0, truncation: 1, header_repeat: 2, total_mismatch: 3, date_formats: 4, missing: 5, negatives: 6, variants: 7 };
   flags.sort((a, b) => {
     if (a.severity !== b.severity) return a.severity === "material" ? -1 : 1;
     return order[a.kind] - order[b.kind];
