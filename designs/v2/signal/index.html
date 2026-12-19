@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ProofSheet — Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--white:#fbfaf6;--black:#0c0c0c;--cobalt:#1f3bff;--lime:#d9ff3f;--grey:#6c6c68;--rule:#0c0c0c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--white);color:var(--black);font-family:'Geist',sans-serif;-webkit-font-smoothing:antialiased}
+  body{width:1440px;height:1000px;overflow:hidden;position:relative}
+  .mono{font-family:'Geist Mono',monospace;font-feature-settings:'tnum' 1}
+  .cap{font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+
+  /* top bar */
+  .top{height:58px;background:var(--black);color:var(--white);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+  .top .l{display:flex;align-items:center;gap:12px}
+  .logo{width:30px;height:30px;background:var(--lime);display:grid;place-items:center;border:2px solid var(--lime)}
+  .top b{font-size:18px;font-weight:800;letter-spacing:-.03em}
+  .top .pill{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid rgba(255,255,255,.35);padding:4px 8px}
+  .top .r{display:flex;gap:0;align-items:center}
+  .top .r span{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:0 14px;border-left:1.5px solid rgba(255,255,255,.25)}
+  .top .r .on{background:var(--lime);color:var(--black);font-weight:700;border-left-color:var(--lime);height:58px;display:flex;align-items:center}
+  .top .r span:last-child{border-right:1.5px solid rgba(255,255,255,.25)}
+
+  /* ticker */
+  .ticker{height:34px;background:var(--lime);border-bottom:3px solid var(--black);display:flex;align-items:center;overflow:hidden;font-family:'Geist Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+  .ticker .item{padding:0 18px;border-right:2px solid var(--black);height:34px;display:flex;align-items:center;gap:8px}
+  .ticker .warn{background:var(--cobalt);color:#fff}
+  .ticker .spacer{flex:1}
+
+  .grid{display:grid;grid-template-columns:300px minmax(0,1fr);height:908px}
+  aside{border-right:3px solid var(--black);padding:18px 18px 0 22px;overflow:hidden;background:var(--white)}
+  main{padding:18px 26px 0 24px;overflow:hidden;position:relative}
+
+  .case{border:2px solid var(--black);padding:13px 14px;box-shadow:5px 5px 0 var(--black);background:#fff}
+  .case .t{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-top:5px}
+  .case .m{font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--grey);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+  .case .row{display:flex;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:2px solid var(--black);font-family:'Geist Mono',monospace;font-size:10.5px;text-transform:uppercase}
+  .case .row b{background:var(--lime);padding:1px 6px;border:1.5px solid var(--black)}
+
+  .sechead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 9px}
+  .flag{display:flex;gap:9px;padding:9px 10px;border:2px solid var(--black);margin-bottom:7px;background:#fff;align-items:flex-start}
+  .flag.mat{background:var(--cobalt);color:#fff;box-shadow:4px 4px 0 var(--black)}
+  .flag .sq{width:11px;height:11px;background:var(--lime);border:2px solid var(--black);flex:none;margin-top:3px}
+  .flag.mat .sq{background:var(--lime);border-color:#fff}
+  .flag .t{font-size:12.5px;font-weight:700;line-height:1.25}
+  .flag .d{font-size:10.5px;line-height:1.4;margin-top:2px;opacity:.82}
+  .qbtn{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--black);padding:9px 10px;margin-bottom:6px;font-size:12px;font-weight:600;background:#fff}
+  .qbtn.on{background:var(--black);color:var(--white);box-shadow:4px 4px 0 var(--cobalt)}
+
+  /* main */
+  .qbar{display:flex;align-items:stretch;border:3px solid var(--black);box-shadow:7px 7px 0 var(--black);height:62px;background:#fff}
+  .qbar .prompt{width:52px;background:var(--black);color:var(--lime);display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:22px;font-weight:700}
+  .qbar .txt{flex:1;display:flex;align-items:center;padding:0 16px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .qbar .go{background:var(--lime);border-left:3px solid var(--black);display:flex;align-items:center;padding:0 20px;font-weight:800;font-size:14px;gap:8px;text-transform:uppercase;letter-spacing:.04em}
+
+  .route{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:nowrap}
+  .rchip{border:2px solid var(--black);background:#fff;padding:6px 9px;font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap;text-transform:uppercase}
+  .rchip b{font-weight:800}
+  .rchip .tick{width:15px;height:15px;background:var(--lime);border:1.5px solid var(--black);display:grid;place-items:center;font-size:9px;font-weight:800}
+  .rarrow{font-family:'Geist Mono',monospace;font-weight:700;color:var(--grey)}
+  .rtot{margin-left:auto;font-family:'Geist Mono',monospace;font-size:11px;font-weight:700;text-transform:uppercase;white-space:nowrap}
+
+  .disc{margin-top:15px;border:3px solid var(--black);background:var(--cobalt);color:#fff;box-shadow:7px 7px 0 var(--black);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .disc .k{font-family:'Geist Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+  .disc .big{display:flex;align-items:baseline;gap:12px;margin-top:4px}
+  .disc .delta{font-family:'Geist Mono',monospace;font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--lime)}
+  .disc .sub{font-size:12px;font-weight:500;max-width:430px;line-height:1.35}
+  .toggle{display:flex;border:2px solid var(--black);background:#fff;flex:none}
+  .toggle span{padding:9px 12px;font-family:'Geist Mono',monospace;font-size:10.5px;font-weight:700;color:var(--black);text-transform:uppercase;display:flex;gap:6px;align-items:center}
+  .toggle .on{background:var(--lime);border-right:2px solid var(--black);box-shadow:inset -2px 0 0 var(--black)}
+  .toggle span+span{border-left:2px solid var(--black)}
+
+  .answer{margin-top:16px}
+  .ahead{display:flex;align-items:center;gap:10px}
+  .tag{border:2px solid var(--black);padding:3px 8px;font-family:'Geist Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#fff}
+  .tag.lime{background:var(--lime)}
+  .tag.black{background:var(--black);color:#fff}
+  .narr{font-size:21px;line-height:1.48;font-weight:600;letter-spacing:-.015em;margin-top:11px;max-width:1020px}
+  .fig{font-family:'Geist Mono',monospace;font-weight:700;background:var(--lime);border:2px solid var(--black);padding:1px 6px;white-space:nowrap;font-size:.86em;box-shadow:2px 2px 0 var(--black);display:inline-block;transform:translateY(-1px)}
+  .fig.inv{background:var(--black);color:#fff;box-shadow:2px 2px 0 var(--cobalt)}
+
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px;border-top:3px solid var(--black);border-bottom:3px solid var(--black);padding:12px 0 14px}
+  .hero .k{font-family:'Geist Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  .hero .num{font-family:'Geist Mono',monospace;font-size:94px;font-weight:700;letter-spacing:-.06em;line-height:.9;margin-top:6px;color:var(--black);position:relative;display:inline-block}
+  .hero .num:after{content:"";position:absolute;left:0;right:-10px;bottom:8px;height:16px;background:var(--lime);z-index:-1}
+  .hero .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .rbtn{background:var(--black);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:11px 16px;box-shadow:4px 4px 0 var(--cobalt)}
+  .hero .meta{font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--grey)}
+
+  .lower{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--black)}
+  .stat{padding:13px 14px 12px;border-left:2px solid var(--black)}
+  .stat:first-child{border-left:0;padding-left:0}
+  .stat .k{font-family:'Geist Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+  .stat .v{font-family:'Geist Mono',monospace;font-size:21px;font-weight:700;margin-top:4px;letter-spacing:-.03em}
+  .stat .v.neg{color:var(--cobalt)}
+
+  .bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-top:14px}
+  .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .bh h4{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:118px;border-bottom:3px solid var(--black);padding-bottom:0}
+  .bar{flex:1;background:var(--black);position:relative;border:2px solid var(--black);border-bottom:0}
+  .bar:first-child{background:var(--cobalt)}
+  .bar.lite{background:repeating-linear-gradient(45deg,#fff 0 4px,var(--black) 4px 6px)}
+  .bar span{position:absolute;bottom:-18px;left:-2px;font-family:'Geist Mono',monospace;font-size:9px;font-weight:600;text-transform:uppercase;white-space:nowrap}
+  table{width:100%;border-collapse:collapse}
+  th{font-family:'Geist Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:left;border-bottom:2px solid var(--black);padding-bottom:5px}
+  th.r,td.r{text-align:right}
+  td{font-size:12px;font-weight:600;padding:7px 0;border-bottom:1px solid #d6d4cb}
+  td.r{font-family:'Geist Mono',monospace}
+  td:first-child{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="l">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h7" stroke="#0c0c0c" stroke-width="2.4" stroke-linecap="square"/><path d="M13 17l3 3 6-7" stroke="#0c0c0c" stroke-width="2.8" stroke-linecap="square"/></svg></div>
+      <b>PROOFSHEET</b>
+      <span class="pill">Local compute · Nexus Auto</span>
+    </div>
+    <div class="r"><span class="on">Answer</span><span>Audit trail</span><span>Data</span><span>/eval</span><span>GitHub ↗</span></div>
+  </div>
+  <div class="ticker">
+    <div class="item warn">⚠ 39 EXACT DUPLICATE ROWS</div>
+    <div class="item">+£3,286,500.19 · +0.8%</div>
+    <div class="item">10 NEGATIVE AMOUNTS</div>
+    <div class="item">1,203 MISSING CONTRACT NO.</div>
+    <div class="item">2,249 ROWS · 15 COLS</div>
+    <div class="item">DEFRA SPEND · MAR 2024 · GBP £</div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="grid">
+    <aside>
+      <div class="case">
+        <div class="cap" style="color:var(--cobalt)">Case file 01</div>
+        <div class="t">DEFRA SPEND · MAR 2024</div>
+        <div class="m">2,249 rows · 15 cols · GBP £</div>
+        <div class="row"><span>Amount col</span><b>Amount</b></div>
+        <div class="row"><span>OGL v3.0 source</span><span>↗</span></div>
+      </div>
+
+      <div class="sechead"><span class="cap">Data profile</span><span class="cap" style="color:var(--cobalt)">1 material</span></div>
+      <div class="flag mat"><span class="sq"></span><div><div class="t">39 exact duplicate rows</div><div class="d">25 groups repeat; +£3,286,500.19 (0.8%)</div></div></div>
+      <div class="flag"><span class="sq" style="background:var(--cobalt);border-color:var(--black)"></span><div><div class="t">10 negative Amounts</div><div class="d">−£13,883,343.94 total</div></div></div>
+      <div class="flag"><span class="sq"></span><div><div class="t">1,203 missing Contract No.</div><div class="d">53% of rows · 17 “Not set”</div></div></div>
+      <div class="flag"><span class="sq"></span><div><div class="t">Name variants</div><div class="d">“Expense” vs “EXPENSE” · 1,708</div></div></div>
+
+      <div class="sechead" style="margin-top:16px"><span class="cap">Ask next</span></div>
+      <div class="qbtn on"><span>Total Amount, all rows</span><span>↵</span></div>
+      <div class="qbtn"><span>Break down by Expense Type</span><span>→</span></div>
+      <div class="qbtn"><span>Which entity spent the most?</span><span>→</span></div>
+    </aside>
+
+    <main>
+      <div class="qbar">
+        <div class="prompt">›</div>
+        <div class="txt">What is the total Amount across all rows in this file?</div>
+        <div class="go">Ask ⌘↵</div>
+      </div>
+
+      <div class="route">
+        <div class="rchip"><span class="tick">✓</span> PLAN <b>deepseek-v4p1</b> 1.60s</div>
+        <span class="rarrow">→</span>
+        <div class="rchip"><span class="tick">✓</span> CODE <b>deepseek-v4p1</b> 1.15s</div>
+        <span class="rarrow">→</span>
+        <div class="rchip"><span class="tick">✓</span> RUN <b>pandas</b> 0.14s</div>
+        <span class="rarrow">→</span>
+        <div class="rchip"><span class="tick">✓</span> GROUND <b>deepseek-v4p1</b> 1.08s</div>
+        <span class="rtot">5.02s · $0.00261</span>
+      </div>
+
+      <div class="disc">
+        <div>
+          <div class="k">⚠ Ledger discrepancy · 39 duplicate rows</div>
+          <div class="big"><span class="delta">+£3,286,500.19</span><span class="sub">The recorded total is +0.8% higher than the de-duplicated file. A naive answer includes them silently.</span></div>
+        </div>
+        <div class="toggle"><span class="on">As recorded 2,249</span><span>De-duped 2,210</span></div>
+      </div>
+
+      <div class="answer">
+        <div class="ahead">
+          <span class="cap" style="color:var(--grey)">Answer</span>
+          <span class="tag lime">✓ Every figure computed</span>
+          <span class="tag">◈ Local sandbox · file never uploaded</span>
+        </div>
+        <p class="narr">The total Amount across all rows is <span class="fig">£411,292,350</span>, summed over <span class="fig inv">2,249</span> rows. That net figure includes <span class="fig inv">10</span> negative rows totalling <span class="fig inv">−£13,883,343.94</span>, so gross positives come to <span class="fig">£425,175,693.94</span>. Duplicates are included here as recorded.</p>
+
+        <div class="hero">
+          <div>
+            <div class="k">Total Amount · all rows</div>
+            <div class="num">£411,292,350</div>
+          </div>
+          <div class="side">
+            <div class="rbtn">▤ View receipt →</div>
+            <div class="meta">400 source rows traced · 4 assumptions</div>
+          </div>
+        </div>
+
+        <div class="lower">
+          <div class="stat"><div class="k">Rows summed</div><div class="v">2,249</div></div>
+          <div class="stat"><div class="k">Average per row</div><div class="v">£182,877.88</div></div>
+          <div class="stat"><div class="k">Negative rows</div><div class="v neg">10</div></div>
+          <div class="stat"><div class="k">Negative total</div><div class="v neg">−£13,883,343.94</div></div>
+        </div>
+
+        <div class="bottom">
+          <div>
+            <div class="bh"><h4>Top Expense Types</h4><span class="cap" style="color:var(--grey)">GBP · sum</span></div>
+            <div class="bars">
+              <div class="bar" style="height:98%"><span>CAPITAL GRANTS</span></div>
+              <div class="bar" style="height:74%"><span>ICT OUTSOURCING</span></div>
+              <div class="bar" style="height:67%"><span>EU GRANTS</span></div>
+              <div class="bar lite" style="height:63%"><span>CURRENT GRANTS</span></div>
+              <div class="bar lite" style="height:52%"><span>POA &amp; AUC</span></div>
+            </div>
+          </div>
+          <div style="margin-top:26px">
+            <table>
+              <tr><th>Supplier</th><th class="r">Amount</th></tr>
+              <tr><td>Dept for Levelling Up…</td><td class="r">£20,376,695</td></tr>
+              <tr><td>Cheshire West Chester</td><td class="r">£19,043,467</td></tr>
+              <tr><td>Michelmores LLP</td><td class="r">£16,945,752</td></tr>
+              <tr><td>Capgemini UK plc</td><td class="r">£15,415,521</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

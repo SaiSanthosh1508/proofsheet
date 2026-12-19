@@ -264,7 +264,7 @@ export async function runPipeline(dataset: Dataset, question: string, deps: Pipe
         { role: "system", content: PLAN_SYSTEM },
         { role: "user", content: buildPlanUser(question, dataset) },
       ],
-      { temperature: 0.1, maxTokens: 700 },
+      { temperature: 0.1, maxTokens: 900 },
     );
   } catch (e) {
     const log = logStep("plan", 1, emptyResp(), false);
@@ -367,7 +367,7 @@ export async function runPipeline(dataset: Dataset, question: string, deps: Pipe
       ];
       let resp;
       try {
-        resp = await deps.callModel(msgs, { temperature: 0.1, maxTokens: 400 });
+        resp = await deps.callModel(msgs, { temperature: 0.1, maxTokens: 800 });
       } catch (e) {
         steps.push(logStep("narrate", attempt, emptyResp(), false));
         lastError = (e as Error).message;
@@ -376,7 +376,7 @@ export async function runPipeline(dataset: Dataset, question: string, deps: Pipe
       const parsed = safeJson(resp.content) as { text?: unknown } | null;
       const candidate = typeof parsed?.text === "string" ? parsed.text : "";
       const checked = validateNarrative(candidate, facts);
-      steps.push(logStep("narrate", attempt, resp, Boolean(checked.narrative)));
+      steps.push({ ...logStep("narrate", attempt, resp, Boolean(checked.narrative)), scenario: label });
       emit({ step: "narrate", status: checked.narrative ? "ok" : "retry", log: steps[steps.length - 1] });
       if (checked.narrative) {
         narrative = checked.narrative;

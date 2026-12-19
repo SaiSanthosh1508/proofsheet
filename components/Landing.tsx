@@ -22,40 +22,45 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
   };
 
   return (
-    <main className="relative overflow-hidden">
-      <div className="paper-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,black,transparent)]" />
-      <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
+    <main className="hero-glow relative overflow-hidden">
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_80%_60%_at_50%_0%,black,transparent)]" />
+      <div className="relative mx-auto max-w-[1320px] px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
+        <div className="grid items-start gap-14 lg:grid-cols-[1.06fr_0.94fr]">
           <div className="animate-fade-up">
-            <div className="mono mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card/80 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-green" />
+            <div className="mono mb-7 inline-flex items-center gap-2.5 rounded-full border border-line bg-card/70 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_10px_#c8f560]" />
               For finance ops &amp; audit teams
             </div>
-            <h1 className="text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[60px]">
+            <h1 className="text-[46px] font-semibold leading-[1.0] tracking-[-0.04em] text-ink sm:text-[66px]">
               Ask your spreadsheet anything.
-              <span className="serif-accent mt-2 block text-[46px] leading-[1.05] text-green sm:text-[62px]">Every number comes with receipts.</span>
+              <span className="serif-accent mt-3 block bg-gradient-to-r from-[#d8ff7d] via-[#c8f560] to-[#3ef0a8] bg-clip-text pb-2 text-[48px] leading-[1.02] text-transparent sm:text-[70px]">
+                Every number comes with receipts.
+              </span>
             </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-2">
-              ProofSheet computes every figure locally in your browser, traces it to the rows behind it, and flags dirty data before it
-              changes the answer — so you can defend every number you put your name on.
+            <p className="mt-7 max-w-xl text-[17px] leading-relaxed text-ink-2/85">
+              ProofSheet computes every figure locally in your browser, traces it to the rows behind it, and flags dirty data before it changes the
+              answer — so you can defend every number you put your name on.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-green" /> Numbers computed, never typed by a model
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-green" /> Your file never leaves this browser
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-green" /> Every step routed by Nexus Auto
-              </span>
+            <div className="mt-8 grid max-w-xl gap-2.5 text-[13.5px] text-ink-2/80">
+              {[
+                "Numbers are computed, never typed by a model",
+                "Your file never leaves this browser",
+                "Every step routed by Nexus Auto — served model, latency and cost on the record",
+              ].map((t) => (
+                <span key={t} className="inline-flex items-center gap-2.5">
+                  <span className="grid h-4 w-4 place-items-center rounded-full bg-green/15 text-green">
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                  {t}
+                </span>
+              ))}
             </div>
 
-            <div className="mt-7 flex items-center gap-2 text-[12.5px] text-muted">
+            <div className="mt-9 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
               {engine.status === "ready" && (
                 <>
-                  <span className="h-2 w-2 rounded-full bg-green" /> Local Python sandbox ready
+                  <span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_8px_#3ef0a8]" /> Local Python sandbox ready
                 </>
               )}
               {engine.status === "loading" && (
@@ -71,7 +76,7 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
             </div>
           </div>
 
-          <div className="animate-fade-up [animation-delay:90ms]">
+          <div className="animate-fade-up space-y-4 [animation-delay:90ms]">
             <div
               role="button"
               tabIndex={0}
@@ -89,17 +94,19 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
                 setDragging(false);
                 handleFiles(e.dataTransfer.files);
               }}
-              className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed bg-card px-8 py-12 text-center shadow-card transition-all ${
-                dragging ? "scale-[1.01] border-green bg-green-tint/50" : "border-line-2 hover:border-green/60 hover:shadow-float"
+              className={`group focus-ring relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border px-8 py-10 text-center transition-all ${
+                dragging
+                  ? "scale-[1.01] border-green bg-green/10 shadow-[0_0_0_4px_rgba(200,245,96,0.08)]"
+                  : "border-line-2 bg-gradient-to-b from-raised to-card hover:border-green/50 hover:shadow-[0_0_0_4px_rgba(200,245,96,0.05)]"
               }`}
             >
-              <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-green-tint text-green transition-transform group-hover:-translate-y-0.5">
-                <UploadCloud className="h-7 w-7" strokeWidth={1.8} />
+              <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-green text-[#0b0e06] transition-transform group-hover:-translate-y-0.5">
+                <UploadCloud className="h-7 w-7" strokeWidth={2} />
               </div>
-              <div className="text-[19px] font-semibold tracking-[-0.01em]">Drop a CSV or XLSX here</div>
-              <div className="mt-1.5 text-[14px] text-muted">or click to browse your files</div>
-              <div className="mono mt-6 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-[11px] text-muted">
-                <Lock className="h-3 w-3 text-green" /> Parsed &amp; computed on this device
+              <div className="text-[19px] font-semibold tracking-[-0.01em] text-ink">Drop a CSV or XLSX here</div>
+              <div className="mt-1.5 text-[13.5px] text-muted">or click to browse your files</div>
+              <div className="mono mt-6 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper/60 px-3 py-1 text-[10px] uppercase tracking-[0.1em] text-muted">
+                <Lock className="h-3 w-3 text-mint" /> Parsed &amp; computed on this device
               </div>
               <input
                 ref={inputRef}
@@ -113,33 +120,60 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
               />
             </div>
             {error && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-line bg-red-tint px-3.5 py-2.5 text-[13px] text-red">
+              <div className="flex items-start gap-2 rounded-xl border border-red-line bg-red-tint px-3.5 py-2.5 text-[13px] text-red">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
+
+            <div className="receipt-paper relative overflow-hidden rounded-2xl shadow-float">
+              <div className="flex items-center justify-between border-b border-dashed border-[#cfc5b1] px-5 py-3">
+                <span className="mono text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#7a1d1d]">Specimen · from a real file</span>
+                <span className="mono text-[9.5px] uppercase tracking-[0.14em] text-[#6d6555]">Defra spend · Mar 2024</span>
+              </div>
+              <div className="px-5 py-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[11.5px] text-[#6d6555]">Recorded total</span>
+                  <span className="mono text-[15px] font-semibold text-[#14120d]">£411,292,350</span>
+                </div>
+                <div className="mt-1.5 flex items-baseline justify-between gap-3">
+                  <span className="text-[11.5px] text-[#6d6555]">De-duplicated total</span>
+                  <span className="mono text-[15px] font-semibold text-[#0d5c44]">£408,005,849.81</span>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-[#cfc5b1] pt-3">
+                  <span className="mono text-[11px] font-semibold text-[#9a5b08]">⚠ 39 duplicate rows · +£3,286,500.19 (+0.8%)</span>
+                  <span className="receipt-stamp mono shrink-0 rounded-sm px-1.5 py-0.5 text-[8px] font-bold">VERIFIED</span>
+                </div>
+                <p className="mt-3 text-[11.5px] leading-relaxed text-[#4c4638]">
+                  A single-shot LLM answer was off by <span className="mono font-semibold text-[#7a1d1d]">£479,826</span> — even with the duplicate note in its prompt.
+                </p>
+                <a href="/eval" className="mono mt-2 inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#14120d] underline decoration-[#9c937f] underline-offset-4 hover:text-[#0d5c44]">
+                  See the eval <ArrowRight className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
-        <section className="mt-16">
-          <div className="mb-4 flex items-end justify-between">
+        <section className="mt-20">
+          <div className="mb-5 flex items-end justify-between">
             <div>
-              <div className="mono text-[11px] font-medium uppercase tracking-[0.16em] text-faint">No file handy?</div>
-              <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.02em]">Start with a real, messy public dataset</h2>
+              <div className="mono text-[10px] font-medium uppercase tracking-[0.18em] text-faint">No file handy?</div>
+              <h2 className="mt-1.5 text-[24px] font-semibold tracking-[-0.025em]">Start with a real, messy public dataset</h2>
             </div>
-            <div className="hidden text-[12.5px] text-muted sm:block">Real files, real traps — bundled with sources.</div>
+            <div className="mono hidden text-[10.5px] uppercase tracking-[0.1em] text-faint sm:block">Real files · real traps · sources bundled</div>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-3">
             {SAMPLES.map((s, i) => (
               <button
                 key={s.id}
                 onClick={() => onSample(s.id)}
                 disabled={loadingSample !== null}
                 style={{ animationDelay: `${140 + i * 60}ms` }}
-                className="animate-fade-up group flex flex-col rounded-2xl border border-line bg-card p-5 text-left shadow-card transition-all hover:-translate-y-0.5 hover:border-green/50 hover:shadow-float disabled:opacity-60"
+                className="group animate-fade-up focus-ring flex flex-col rounded-2xl border border-line bg-gradient-to-b from-raised to-card p-5 text-left transition-all hover:-translate-y-0.5 hover:border-green/45 hover:shadow-[0_0_0_4px_rgba(200,245,96,0.05)] disabled:opacity-60"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-paper-2 text-ink-2">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-paper text-green">
                     <FileSpreadsheet className="h-5 w-5" strokeWidth={1.8} />
                   </div>
                   {loadingSample === s.id ? (
@@ -148,9 +182,9 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
                     <ArrowRight className="h-4 w-4 text-faint transition-all group-hover:translate-x-0.5 group-hover:text-green" />
                   )}
                 </div>
-                <div className="mt-4 text-[15.5px] font-semibold tracking-[-0.01em]">{s.name}</div>
+                <div className="mt-4 text-[16px] font-semibold tracking-[-0.015em] text-ink">{s.name}</div>
                 <div className="mt-1 text-[13px] leading-snug text-muted">{s.description}</div>
-                <div className="mono mt-3 text-[11.5px] text-faint">
+                <div className="mono mt-3 text-[10.5px] uppercase tracking-[0.06em] text-faint">
                   {s.rows.toLocaleString()} rows · {s.license}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -165,20 +199,20 @@ export default function Landing({ onSample, onFile, loadingSample, engine, error
           </div>
         </section>
 
-        <section className="mt-16 grid gap-4 rounded-3xl border border-line bg-card/70 p-6 sm:grid-cols-3 sm:p-8">
+        <section className="mt-20 grid gap-0 border-y border-line sm:grid-cols-3">
           {[
             { icon: Lock, n: "01", title: "Load", body: "Your CSV or XLSX is parsed and profiled in the browser. Nothing is uploaded to a server." },
             { icon: ScanSearch, n: "02", title: "Ask", body: "Nexus Auto plans the analysis and writes Python. The code runs in a local sandbox — the model never types a number." },
             { icon: ReceiptText, n: "03", title: "Check the receipts", body: "Click any figure to see the rows behind it, the code that computed it, and what duplicates or gaps would change." },
-          ].map(({ icon: Icon, n, title, body }) => (
-            <div key={n} className="flex gap-4">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-paper text-green">
+          ].map(({ icon: Icon, n, title, body }, i) => (
+            <div key={n} className={`flex gap-4 px-0 py-7 sm:px-7 ${i > 0 ? "border-t border-line sm:border-l sm:border-t-0 sm:border-l" : ""} ${i === 0 ? "sm:pl-0" : ""}`}>
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-card text-green">
                 <Icon className="h-5 w-5" strokeWidth={1.8} />
               </div>
               <div>
-                <div className="mono text-[11px] text-faint">{n}</div>
-                <div className="text-[15px] font-semibold tracking-[-0.01em]">{title}</div>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">{body}</p>
+                <div className="mono text-[10px] tracking-[0.14em] text-green">{n}</div>
+                <div className="mt-0.5 text-[15.5px] font-semibold tracking-[-0.015em] text-ink">{title}</div>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{body}</p>
               </div>
             </div>
           ))}

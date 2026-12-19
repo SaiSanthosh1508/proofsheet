@@ -110,6 +110,7 @@ export interface Plan {
 export interface StepLog {
   step: "plan" | "code" | "repair" | "narrate";
   attempt: number;
+  scenario?: "recorded" | "deduped";
   model: string;
   latencyMs: number;
   promptTokens: number;

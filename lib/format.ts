@@ -4,8 +4,8 @@ export const CURRENCY_SYMBOL: Record<Currency, string> = { GBP: "£", USD: "$", 
 
 function fixedNumber(n: number, maxFrac: number): string {
   const abs = Math.abs(n);
-  const frac = abs >= 1000 ? Math.min(maxFrac, 2) : Math.min(maxFrac, 2);
-  return abs.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: frac });
+  const hasFraction = Math.abs(abs - Math.round(abs)) > 1e-9;
+  return abs.toLocaleString("en-US", { minimumFractionDigits: hasFraction ? Math.min(maxFrac, 2) : 0, maximumFractionDigits: Math.min(maxFrac, 2) });
 }
 
 export function formatValue(value: number | string, format: ValueFormat, currency: Currency = "USD"): string {

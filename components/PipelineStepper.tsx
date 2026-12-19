@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Check, ChevronRight, Loader2 } from "lucide-react";
+import { AlertTriangle, Check, Loader2 } from "lucide-react";
 import { formatModelName, formatMs } from "@/lib/format";
 import type { Answer, PipelineProgress } from "@/lib/types";
 
@@ -14,11 +14,11 @@ type StageKey = "plan" | "code" | "execute" | "repair" | "scenario" | "narrate";
 
 const STAGE_LABEL: Record<StageKey, string> = {
   plan: "Plan",
-  code: "Write code",
-  execute: "Run in browser",
+  code: "Code",
+  execute: "Run",
   repair: "Repair",
-  scenario: "Check duplicates",
-  narrate: "Ground answer",
+  scenario: "Duplicates",
+  narrate: "Ground",
 };
 
 export default function PipelineStepper({ asking, events, answer }: PipelineStepperProps) {
@@ -30,9 +30,11 @@ export default function PipelineStepper({ asking, events, answer }: PipelineStep
   if (hasScenario) stages.push("scenario");
   stages.push("narrate");
 
+  const totalCost = answer ? answer.steps.reduce((a, s) => a + s.costUsd, 0) : 0;
+
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-card/80 px-3 py-2.5">
-      <StepChip label="Profile" state="done" />
+    <div className="no-scrollbar flex items-center gap-0 overflow-x-auto pb-1 pt-1">
+      <StepNode label="Profile" state="done" />
       {stages.map((stage) => {
         const evs = events.filter((e) => e.step === stage);
         const last = evs[evs.length - 1];
@@ -53,60 +55,65 @@ export default function PipelineStepper({ asking, events, answer }: PipelineStep
         const detail =
           state === "done" && log
             ? `${formatModelName(log.model)} · ${formatMs(log.latencyMs)}`
-            : state === "running"
-              ? last?.detail ?? "working…"
-              : state === "warn"
-                ? "retried"
-                : "";
+            : stage === "execute" && state === "done"
+              ? "pandas · local"
+              : stage === "scenario" && state === "done"
+                ? "same code · 2 files"
+                : state === "running"
+                  ? "working…"
+                  : state === "warn"
+                    ? "retried"
+                    : "";
         return (
-          <div key={stage} className="flex items-center gap-1.5">
-            <ChevronRight className="h-3 w-3 text-line-2" />
-            <StepChip label={STAGE_LABEL[stage]} state={state} detail={detail} />
+          <div key={stage} className="flex shrink-0 items-center">
+            <Connector />
+            <StepNode label={STAGE_LABEL[stage]} state={state} detail={detail} />
           </div>
         );
       })}
+      {answer && (
+        <div className="mono ml-auto hidden shrink-0 pl-5 text-[10px] uppercase tracking-[0.08em] text-faint md:block">
+          Total <span className="text-green">{formatMs(answer.totalMs)}</span> · ${totalCost.toFixed(5)}
+        </div>
+      )}
     </div>
   );
 }
 
-function StepChip({
-  label,
-  state,
-  detail,
-}: {
-  label: string;
-  state: "pending" | "running" | "done" | "warn" | "error";
-  detail?: string;
-}) {
+function Connector() {
+  return (
+    <span className="relative mx-2 h-px w-6 shrink-0 bg-line-2 sm:w-9">
+      <span className="absolute -right-px -top-[2.5px] h-[5px] w-[5px] rotate-45 border-r border-t border-line-2" />
+    </span>
+  );
+}
+
+function StepNode({ label, state, detail }: { label: string; state: "pending" | "running" | "done" | "warn" | "error"; detail?: string }) {
   const icon =
     state === "done" ? (
-      <Check className="h-3 w-3 text-green" strokeWidth={3} />
+      <span className="grid h-[15px] w-[15px] place-items-center rounded-full border border-mint-line bg-mint/10 text-mint">
+        <Check className="h-2.5 w-2.5" strokeWidth={3.2} />
+      </span>
     ) : state === "running" ? (
-      <Loader2 className="h-3 w-3 animate-spin text-amber" strokeWidth={2.5} />
+      <span className="grid h-[15px] w-[15px] place-items-center rounded-full border border-amber-line bg-amber-tint text-amber">
+        <Loader2 className="h-2.5 w-2.5 animate-spin" strokeWidth={2.6} />
+      </span>
     ) : state === "warn" ? (
-      <AlertTriangle className="h-3 w-3 text-amber" />
+      <span className="grid h-[15px] w-[15px] place-items-center rounded-full border border-amber-line bg-amber-tint text-amber">
+        <AlertTriangle className="h-2.5 w-2.5" />
+      </span>
     ) : state === "error" ? (
-      <AlertTriangle className="h-3 w-3 text-red" />
+      <span className="grid h-[15px] w-[15px] place-items-center rounded-full border border-red-line bg-red-tint text-red">
+        <AlertTriangle className="h-2.5 w-2.5" />
+      </span>
     ) : (
-      <span className="h-1.5 w-1.5 rounded-full bg-line-2" />
+      <span className="h-[15px] w-[15px] rounded-full border border-line-2" />
     );
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] font-medium ${
-        state === "pending"
-          ? "text-faint"
-          : state === "running"
-            ? "bg-amber-tint text-amber"
-            : state === "error"
-              ? "bg-red-tint text-red"
-              : state === "warn"
-                ? "bg-amber-tint text-amber"
-                : "text-ink-2"
-      }`}
-    >
+    <span className="mono inline-flex items-center gap-2 whitespace-nowrap text-[10px] uppercase tracking-[0.06em]">
       {icon}
-      <span>{label}</span>
-      {detail && <span className="mono hidden text-[10.5px] font-normal text-faint sm:inline">{detail}</span>}
+      <span className={state === "pending" ? "text-faint" : state === "running" || state === "warn" ? "text-amber" : state === "error" ? "text-red" : "text-muted"}>{label}</span>
+      {detail && <span className="text-[10px] normal-case tracking-normal text-ink-2/80">{detail}</span>}
     </span>
   );
 }

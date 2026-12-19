@@ -246,10 +246,12 @@ export function profileDataset(rows: Row[], columns: string[], opts: ProfileOpti
       }
     }
     const sharePct = totalAmount !== 0 ? (dupAmount / Math.abs(totalAmount)) * 100 : 0;
+    const groupWord = dupGroups.length === 1 ? "row group appears" : "row groups appear";
+    const copyWord = extraCopyRows.length === 1 ? "extra copy" : "extra copies";
     const detail =
       amountIdx >= 0
-        ? `${dupGroups.length} row groups appear more than once (${extraCopyRows.length} extra copies). Duplicate copies add ${formatValue(dupAmount, "currency", currency)} to ${amountColumn} (${sharePct.toFixed(1)}% of the recorded total).`
-        : `${dupGroups.length} row groups appear more than once (${extraCopyRows.length} extra copies).`;
+        ? `${dupGroups.length} ${groupWord} more than once (${extraCopyRows.length} ${copyWord}). Duplicate copies add ${formatValue(dupAmount, "currency", currency)} to ${amountColumn} (${sharePct.toFixed(1)}% of the recorded total).`
+        : `${dupGroups.length} ${groupWord} more than once (${extraCopyRows.length} ${copyWord}).`;
     flags.push({
       id: "duplicates",
       kind: "duplicates",

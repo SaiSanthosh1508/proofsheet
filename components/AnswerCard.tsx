@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, BadgeCheck, Check, ReceiptText, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, ArrowRight, BadgeCheck, ChevronDown, ReceiptText, ShieldCheck } from "lucide-react";
 import { formatValue } from "@/lib/format";
 import type { Answer, Currency, Dataset, Fact, Kpi } from "@/lib/types";
 import ResultChart from "./ResultChart";
@@ -24,13 +25,18 @@ export function renderNarrative(text: string, facts: Fact[], currency: Currency,
     if (!m) return <span key={i}>{part}</span>;
     const fact = byId.get(Number(m[1]));
     if (!fact) return <span key={i}>{part}</span>;
+    const solid = fact.id === 0;
     return (
       <button
         key={i}
         type="button"
         onClick={() => onFactClick(fact.id)}
         title={`${fact.label} — click for receipt`}
-        className="mono mx-0.5 inline-flex cursor-pointer items-baseline rounded-md border border-green-line bg-green-tint px-1.5 py-[1px] text-[0.88em] font-semibold text-green transition-colors hover:bg-green hover:text-white"
+        className={`mono focus-ring mx-0.5 inline-flex cursor-pointer items-baseline whitespace-nowrap rounded-md px-1.5 py-[1px] align-baseline text-[0.84em] font-semibold transition-all ${
+          solid
+            ? "bg-green text-[#0b0e06] hover:bg-green-2"
+            : "border border-green-line bg-green/10 text-green hover:border-green hover:bg-green hover:text-[#0b0e06]"
+        }`}
       >
         {formatValue(fact.value, fact.format, currency)}
       </button>
@@ -38,31 +44,52 @@ export function renderNarrative(text: string, facts: Fact[], currency: Currency,
   });
 }
 
-function KpiTile({
-  kpi,
-  fact,
-  currency,
-  onFactClick,
-}: {
-  kpi: Kpi;
-  fact?: Fact;
-  currency: Currency;
-  onFactClick: (id: number) => void;
-}) {
+/** Smoothly counts between numeric values (e.g. when toggling the duplicate scenario). */
+function useAnimatedNumber(target: number | string): number | string {
+  const [display, setDisplay] = useState<number | string>(target);
+  const prevRef = useRef<number | string>(target);
+  useEffect(() => {
+    const from = prevRef.current;
+    prevRef.current = target;
+    if (typeof target !== "number" || typeof from !== "number" || from === target) {
+      setDisplay(target);
+      return;
+    }
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const duration = 520;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(from + (target - from) * eased);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return display;
+}
+
+function KpiCell({ kpi, fact, currency, onFactClick }: { kpi: Kpi; fact?: Fact; currency: Currency; onFactClick: (id: number) => void }) {
   const clickable = Boolean(fact);
   const Wrapper = clickable ? "button" : "div";
+  const negative = typeof kpi.value === "number" && kpi.value < 0;
   return (
     <Wrapper
       {...(clickable ? { type: "button" as const, onClick: () => onFactClick(fact!.id) } : {})}
-      className={`group rounded-xl border border-line bg-paper/50 px-3.5 py-3 text-left transition-all ${
-        clickable ? "cursor-pointer hover:border-green-line hover:bg-green-tint/40" : ""
-      }`}
+      className={`group block border-l border-line pl-4 text-left first:border-l-0 first:pl-0 ${clickable ? "focus-ring cursor-pointer" : ""}`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="text-[11.5px] leading-snug text-muted">{kpi.label}</div>
-        {clickable && <ReceiptText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint transition-colors group-hover:text-green" />}
+      <div className="flex items-center justify-between gap-2">
+        <div className="mono text-[9.5px] uppercase tracking-[0.12em] text-faint">{kpi.label}</div>
+        {clickable && <ReceiptText className="h-3 w-3 shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100" />}
       </div>
-      <div className="mono mt-1.5 text-[19px] font-semibold tracking-[-0.02em] text-ink">{formatValue(kpi.value, kpi.format, currency)}</div>
+      <div className={`mono mt-1.5 text-[20px] font-medium tracking-[-0.03em] sm:text-[22px] ${negative ? "text-red" : "text-ink"} ${clickable ? "transition-colors group-hover:text-green" : ""}`}>
+        {formatValue(kpi.value, kpi.format, currency)}
+      </div>
     </Wrapper>
   );
 }
@@ -74,152 +101,165 @@ export default function AnswerCard({ answer, dataset, scenario, onScenarioChange
   const deduped = answer.scenarios.deduped;
   const recordedRows = dataset.rows.length;
   const dedupedRows = dataset.dedupedRows.length;
+  const heroDisplay = useAnimatedNumber(result.headline.value);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {md && deduped && (
-        <div className="animate-fade-up rounded-2xl border border-amber-line bg-amber-tint p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber" strokeWidth={2.2} />
-              <div>
-                <div className="text-[13.5px] font-semibold text-amber">Duplicates change this answer</div>
-                <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-2">
-                  {dataset.duplicateRowCount} exact duplicate row{dataset.duplicateRowCount === 1 ? "" : "s"} shift the headline by{" "}
-                  <span className="mono font-semibold">
-                    {md.delta >= 0 ? "+" : "−"}
-                    {formatValue(Math.abs(md.delta), result.headline.format, currency)}
-                  </span>{" "}
-                  ({md.pct >= 0 ? "+" : "−"}
-                  {Math.abs(md.pct).toFixed(1)}%) versus the de-duplicated file. A naive answer would include them silently.
-                </div>
+        <div className="animate-fade-up rounded-2xl border border-amber-line border-l-[3px] border-l-amber bg-[linear-gradient(90deg,rgba(255,180,84,0.13),rgba(255,180,84,0.04)_55%,rgba(255,180,84,0.02))] p-4 sm:px-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0">
+              <div className="mono flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-amber">
+                <AlertTriangle className="h-3.5 w-3.5" strokeWidth={2.4} /> Ledger discrepancy · {dataset.duplicateRowCount} exact duplicate row{dataset.duplicateRowCount === 1 ? "" : "s"}
               </div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="mono whitespace-nowrap text-[27px] font-semibold tracking-[-0.03em] text-amber sm:text-[30px]">
+                  {md.delta >= 0 ? "+" : "−"}
+                  {formatValue(Math.abs(md.delta), result.headline.format, currency)}
+                </span>
+                <span className="text-[12.5px] leading-snug text-ink-2/90">
+                  <span className="mono font-medium text-amber">
+                    {md.pct >= 0 ? "+" : "−"}
+                    {Math.abs(md.pct).toFixed(1)}%
+                  </span>{" "}
+                  versus the de-duplicated file. A naive answer includes them silently.
+                </span>
+              </div>
+              <div className="mt-1.5 text-[11px] text-muted">Same code, run on both versions of your file — choose the basis you want to report.</div>
             </div>
-            <div className="inline-flex shrink-0 self-start rounded-xl border border-amber-line bg-card p-1 sm:self-center">
+            <div className="flex shrink-0 self-start rounded-xl border border-amber-line bg-paper/60 p-1 lg:self-center">
               <button
                 type="button"
                 onClick={() => onScenarioChange("recorded")}
-                className={`rounded-lg px-2.5 py-1.5 text-left text-[11.5px] font-medium transition-colors ${
-                  scenario === "recorded" ? "bg-ink text-paper" : "text-muted hover:text-ink"
+                className={`focus-ring rounded-lg px-3 py-2 text-left text-[11.5px] font-medium transition-colors ${
+                  scenario === "recorded" ? "bg-paperink text-[#14120d] shadow-sm" : "text-muted hover:text-ink"
                 }`}
               >
-                As recorded
-                <span className="mono ml-1 text-[10px] opacity-70">{recordedRows.toLocaleString()}</span>
+                As recorded <span className="mono ml-1 text-[10px] opacity-65">{recordedRows.toLocaleString()}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onScenarioChange("deduped")}
-                className={`rounded-lg px-2.5 py-1.5 text-left text-[11.5px] font-medium transition-colors ${
-                  scenario === "deduped" ? "bg-green text-white" : "text-muted hover:text-ink"
+                className={`focus-ring rounded-lg px-3 py-2 text-left text-[11.5px] font-medium transition-colors ${
+                  scenario === "deduped" ? "bg-mint text-[#04150e]" : "text-mint/80 hover:text-mint"
                 }`}
               >
-                De-duplicated
-                <span className="mono ml-1 text-[10px] opacity-70">{dedupedRows.toLocaleString()}</span>
+                De-duplicated <span className="mono ml-1 text-[10px] opacity-70">{dedupedRows.toLocaleString()}</span>
               </button>
             </div>
           </div>
-          <div className="mt-2 text-[11.5px] text-muted">Same code, run on both versions of your file. Choose the basis you want to report.</div>
         </div>
       )}
 
-      <article className="animate-fade-up overflow-hidden rounded-3xl border border-line bg-card shadow-card">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-faint">Answer</span>
-            {scenario === "deduped" && (
-              <span className="mono rounded-md bg-green-tint px-1.5 py-0.5 text-[10px] font-medium text-green">de-duplicated basis</span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-green-line bg-green-tint px-2 py-0.5 text-[10.5px] font-medium text-green">
-              <ShieldCheck className="h-3 w-3" /> Computed locally
+      <article className="animate-fade-up scroll-mt-24 rounded-2xl border border-line bg-gradient-to-b from-raised/80 to-card px-5 py-5 sm:px-7 sm:py-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">Answer</span>
+          <span
+            className={`mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.08em] ${
+              narrative.grounded ? "border-mint-line bg-mint/10 text-mint" : "border-amber-line bg-amber-tint text-amber"
+            }`}
+            title={
+              narrative.grounded
+                ? "Narrative only uses placeholder references to computed facts; no typed digits."
+                : "Narrative validator rejected the model output; showing a deterministic template instead."
+            }
+          >
+            {narrative.grounded ? <BadgeCheck className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+            {narrative.grounded ? "Every figure computed" : "Template fallback"}
+          </span>
+          <span className="mono inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.08em] text-muted">
+            <ShieldCheck className="h-3 w-3 text-mint" /> Local sandbox · file never uploaded
+          </span>
+          {scenario === "deduped" && (
+            <span className="mono inline-flex items-center rounded-full border border-mint-line bg-mint/10 px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.08em] text-mint">
+              De-duplicated basis
             </span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${
-                narrative.grounded ? "border-line bg-paper text-muted" : "border-amber-line bg-amber-tint text-amber"
-              }`}
-              title={narrative.grounded ? "Narrative only uses placeholder references to computed facts; no typed digits." : "Narrative validator rejected the model output; showing a deterministic template instead."}
-            >
-              {narrative.grounded ? <BadgeCheck className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
-              {narrative.grounded ? "Every figure computed" : "Template fallback"}
-            </span>
-          </div>
+          )}
         </div>
 
-        <div className="px-5 py-5 sm:px-6 sm:py-6">
-          <p className="max-w-3xl text-[19px] leading-[1.6] tracking-[-0.01em] text-ink sm:text-[21px]">
-            {renderNarrative(narrative.text, facts, currency, onFactClick)}
-          </p>
+        <p className="mt-3.5 max-w-[1050px] text-[19px] font-light leading-[1.58] tracking-[-0.005em] text-[#e6e3da] sm:text-[21px]">
+          {renderNarrative(narrative.text, facts, currency, onFactClick)}
+        </p>
 
-          <div className="mt-6 rounded-2xl border border-green-line/70 bg-green-tint/40 px-5 py-4">
+        <div className="mt-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <button type="button" onClick={() => onFactClick(0)} className="group focus-ring min-w-0 text-left">
+            <div className="mono text-[10px] uppercase tracking-[0.16em] text-muted">{result.headline.label}</div>
+            <div
+              className={`text-gradient-hero mono mt-2.5 font-semibold tracking-[-0.05em] ${
+                typeof result.headline.value === "string" ? "text-[24px] leading-snug sm:text-[30px]" : "text-[42px] leading-[0.95] sm:text-[62px] lg:text-[76px]"
+              }`}
+            >
+              {formatValue(heroDisplay, result.headline.format, currency)}
+            </div>
+          </button>
+          <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
             <button
               type="button"
               onClick={() => onFactClick(0)}
-              className="group flex w-full flex-col items-start gap-1 text-left sm:flex-row sm:items-end sm:justify-between"
+              className="focus-ring inline-flex h-9 items-center gap-2 rounded-xl border border-line-2 bg-card px-3.5 text-[12px] font-medium text-ink transition-colors hover:border-green/60"
             >
-              <div>
-                <div className="text-[12px] font-medium text-muted">{result.headline.label}</div>
-                <div className={`mono mt-1 font-semibold tracking-[-0.03em] text-ink ${typeof result.headline.value === "string" ? "text-[24px] leading-snug" : "text-[34px] leading-none sm:text-[40px]"}`}>
-                  {formatValue(result.headline.value, result.headline.format, currency)}
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-green opacity-80 transition-opacity group-hover:opacity-100">
-                <ReceiptText className="h-3.5 w-3.5" /> View receipt
-              </span>
+              <ReceiptText className="h-3.5 w-3.5 text-green" /> View receipt <span className="mono text-green">→</span>
             </button>
+            <div className="mono text-[9.5px] uppercase tracking-[0.1em] text-faint">
+              {active.sourceRows.length >= 400 ? "400+" : active.sourceRows.length} source rows traced · {result.assumptions.length} assumption{result.assumptions.length === 1 ? "" : "s"} · {answer.codeAttempts} code run{answer.codeAttempts === 1 ? "" : "s"}
+            </div>
           </div>
+        </div>
 
-          {result.kpis.length > 0 && (
-            <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {result.kpis.map((k, i) => {
-                const fact = facts.find((f) => f.id > 0 && f.label === k.label && f.value === k.value);
-                return <KpiTile key={i} kpi={k} fact={fact} currency={currency} onFactClick={onFactClick} />;
-              })}
-            </div>
-          )}
+        {result.kpis.length > 0 && (
+          <div className="grid grid-cols-2 gap-y-5 border-b border-line py-5 lg:grid-cols-4 [&>*:nth-child(2n+1)]:border-l-0 [&>*:nth-child(2n+1)]:pl-0 lg:[&>*:nth-child(2n+1)]:border-l lg:[&>*:nth-child(2n+1)]:pl-4 lg:[&>*:first-child]:border-l-0 lg:[&>*:first-child]:pl-0">
+            {result.kpis.map((k, i) => {
+              const fact = facts.find((f) => f.id > 0 && f.label === k.label && f.value === k.value);
+              return <KpiCell key={i} kpi={k} fact={fact} currency={currency} onFactClick={onFactClick} />;
+            })}
+          </div>
+        )}
 
-          {result.chart && (
-            <div className="mt-6">
-              <div className="mb-2 flex items-baseline justify-between">
-                <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-ink-2">{result.chart.title || "Breakdown"}</h3>
-                <span className="mono text-[10.5px] text-faint">
-                  {result.chart.x_label}
-                  {result.chart.y_label ? ` · ${result.chart.y_label}` : ""}
-                </span>
+        {(result.chart || result.table) && (
+          <div className={`mt-6 grid gap-8 ${result.chart && result.table ? "xl:grid-cols-[1.3fr_1fr]" : ""}`}>
+            {result.chart && (
+              <div className="min-w-0">
+                <div className="mb-3 flex items-baseline justify-between gap-3 border-b border-line pb-2.5">
+                  <h3 className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">{result.chart.title || "Breakdown"}</h3>
+                  <span className="mono text-[9.5px] uppercase tracking-[0.1em] text-faint">
+                    {result.chart.x_label}
+                    {result.chart.y_label ? ` · ${result.chart.y_label}` : ""}
+                  </span>
+                </div>
+                <ResultChart chart={result.chart} currency={currency} />
               </div>
-              <ResultChart chart={result.chart} currency={currency} />
-            </div>
-          )}
+            )}
+            {result.table && (
+              <div className="min-w-0">
+                <div className="mb-3 flex items-baseline justify-between gap-3 border-b border-line pb-2.5">
+                  <h3 className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">Supporting lines</h3>
+                  <span className="mono text-[9.5px] uppercase tracking-[0.1em] text-faint">Receipts</span>
+                </div>
+                <ResultTable table={result.table} currency={currency} />
+              </div>
+            )}
+          </div>
+        )}
 
-          {result.table && (
-            <div className="mt-6">
-              <h3 className="mb-2 text-[13px] font-semibold tracking-[-0.01em] text-ink-2">Supporting table</h3>
-              <ResultTable table={result.table} currency={currency} />
-            </div>
-          )}
-
-          {result.assumptions.length > 0 && (
-            <div className="mt-5 rounded-xl border border-line bg-paper/50 px-4 py-3">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">Method notes</div>
-              <ul className="mt-1.5 space-y-1">
-                {result.assumptions.slice(0, 3).map((a, i) => (
-                  <li key={i} className="flex items-start gap-2 text-[12.5px] leading-relaxed text-muted">
-                    <Check className="mt-0.5 h-3 w-3 shrink-0 text-green" />
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          {result.assumptions.length > 0 ? (
+            <details className="group max-w-2xl">
+              <summary className="mono flex cursor-pointer list-none items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+                <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" /> Method notes ({result.assumptions.length})
+              </summary>
+              <ul className="mt-2.5 space-y-1.5">
+                {result.assumptions.map((a, i) => (
+                  <li key={i} className="flex items-start gap-2 text-[12px] leading-relaxed text-muted">
+                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-green" />
                     <span>{a}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
+          ) : (
+            <span />
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-paper/40 px-5 py-3 text-[12px] text-muted sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="mono">{active.sourceRows.length} source rows traced</span>
-            <span className="mono">{result.assumptions.length} assumption{result.assumptions.length === 1 ? "" : "s"}</span>
-            <span className="mono">{answer.codeAttempts} code run{answer.codeAttempts === 1 ? "" : "s"}</span>
-          </div>
-          <button type="button" onClick={onOpenAudit} className="inline-flex items-center gap-1 font-medium text-ink-2 transition-colors hover:text-green">
+          <button type="button" onClick={onOpenAudit} className="focus-ring mono inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted transition-colors hover:text-green">
             Audit trail <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>

@@ -13,3 +13,4 @@ public/pyodide/
 *.log
 
 COLLAB.md
+.vercel

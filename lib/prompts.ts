@@ -42,7 +42,9 @@ RETURN CONTRACT — analyze(df) must return a dict:
 
 QUALITY RULES
 - Answer the question that was asked, directly. Headline is the single most important number (or short text if the question is not numeric).
-- Group-by answers: sort descending by the metric; chart shows the top 10 groups (fold the rest into "Other" only if necessary); table may show top 15 rows.
+- Do NOT compute duplicate-row impacts or duplicate amounts yourself. The app re-runs your analyze() on a de-duplicated copy and reports that difference. Never add a table row or KPI about duplicate rows.
+- Charts must add insight. For a whole-file total, either omit the chart or show a meaningful breakdown (e.g. top categories by the metric) — never a trivial two-bar positive-vs-negative chart. Group-by answers: sort descending by the metric; chart shows the top 10 groups (fold the rest into "Other" only if necessary).
+- Tables are optional: 3-8 rows of genuinely useful supporting context (e.g. top contributors), never a restatement of the headline.
 - Use clear human labels for chart categories (strings, truncated to 32 chars).
 - Compute percentages as part of the whole, multiplied by 100.
 - source_rows should be the actual rows behind the headline (for an aggregate, the filtered rows it aggregates; cap at 400). Use int(i) for each.

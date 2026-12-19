@@ -4,7 +4,7 @@
 
 ProofSheet is an audit-grade spreadsheet analyst for finance ops and internal audit teams. Drop a messy CSV or XLSX, ask a question in plain English, and get an answer where:
 
-- every number is **computed locally in your browser** (Python + pandas in a WebAssembly sandbox — your file never leaves the device),
+- every number is **computed locally in your browser** (Python + pandas in a WebAssembly sandbox — your file's rows never leave the device; only the column profile and a few sample values go to the model),
 - every figure is **traced to the source rows and the exact code** that produced it (click any number for its receipt),
 - dirty data that changes the answer is **flagged and quantified, never silently guessed** — including a one-click *As recorded* vs *De-duplicated* comparison computed by running the same code on both versions of the file,
 - the language model **never types a number**: the narrative only contains placeholders that are filled from computed facts and validated before display,
@@ -17,7 +17,7 @@ Built for the **Fireworks Ultra-fast Buildathon** (Indie track · open-weight mo
 ## Why it matters
 
 - A 2024 literature review found errors in **94% of spreadsheets** used for business decisions; a 2026 survey of 1,003 US operations professionals found staff lose **3.6 hours per week** fixing spreadsheet mistakes (~22 workdays/year) and put the average cost of a significant spreadsheet error at **$4,315** (DOSS Research, as reported by [Aleph](https://www.getaleph.com/answers/spreadsheet-error-statistics) and [Tier2 Systems](https://tier2systems.com/en/blog/spreadsheet-fix-time-cost)).
-- Pasting a CSV into a chatbot gives you a plausible number you must re-check. In our own eval on a real government spend file, a single-shot LLM answer missed the true total by **£479,826** and stayed silent about the duplicate rows inflating it.
+- Pasting a CSV into a chatbot gives you a plausible number you must re-check. In our own eval on a real government spend file, a single-shot LLM answer was off by **£479,826** — even with the duplicate note in its prompt.
 - ProofSheet is built around one rule: **the model plans and writes code; the code computes; the user checks the receipts.**
 
 ## Live demo
@@ -59,7 +59,7 @@ Runs in milliseconds on load: type inference, missing and sentinel values (`Not 
 | Scenario | Re-runs the *same code* on the exact-duplicate-free copy of the file; compares headline values | no extra LLM call |
 | Narrate | Writes 2–3 sentences where every figure is a `[[id]]` placeholder | strict JSON + validator |
 
-Each step is a **separate** `auto` call, so Nexus Auto genuinely routes per step (in our runs `glm-5p3` handled planning and code while `deepseek-v4p1-flash-1214-ultrafast` handled code or narration, depending on the turn). The served model is read from the `X-Firerouter-Served-Model` response header and shown in the route bar and audit trail.
+Each step is a **separate** `auto` call, so Nexus Auto genuinely routes per step (in the frozen eval run it served `deepseek-v4p1-flash-1214-ultrafast` for 18 of the 19 ProofSheet steps and `glm-5p3` for one). The served model is read from the `X-Firerouter-Served-Model` response header and shown in the route bar and audit trail.
 
 ### 3. Why the numbers are trustworthy
 
@@ -71,6 +71,8 @@ Each step is a **separate** `auto` call, so Nexus Auto genuinely routes per step
 ### 4. Privacy
 
 The CSV/XLSX is parsed, profiled and computed entirely in the browser. Only the dataset **profile** (column names, types, missing counts, a few sample values), the question, generated code (for repair) and computed fact labels/values are sent through `/api/nexus` to Fireworks. No raw rows are uploaded. The API key lives only in the server route (`FIREWORKS_API_KEY`), never in the client bundle.
+
+The evaluation baseline is separate from the product: `eval/run.ts` sends the full CSV to Nexus directly from the eval script (the "paste your CSV into a chatbot" workflow). The app itself never uploads raw rows.
 
 ---
 
@@ -98,7 +100,7 @@ Scripts:
 | `npm run dev` | Local app (Next.js dev server) |
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run smoke -- [file] "[question]"` | Run the full pipeline headless in Node (Pyodide + Nexus Auto) on a bundled dataset |
-| `npm run eval` | Reproduce the evaluation table (17 questions, baseline vs ProofSheet) |
+| `npm run eval` | Reproduce the evaluation table (18 questions, baseline vs ProofSheet) |
 
 The first page load warms the local sandbox (Pyodide + pandas, ~20 MB served from `/pyodide/`); the landing page shows progress and the engine is ready before you finish reading it. `.env.local` is gitignored; never commit keys.
 
@@ -113,17 +115,55 @@ The first page load warms the local sandbox (Pyodide + pandas, ~20 MB served fro
 
 ## Evaluation
 
-Method: 17 questions across three real, messy public datasets. Ground truth is computed deterministically by a reference pandas expression (`eval/questions.json`). The **baseline** is the same Nexus Auto model given the schema/profile and the first 20 rows, answering in one shot — the usual "paste your CSV into a chatbot" workflow. **ProofSheet** is the full pipeline above. Numeric answers pass if within 0.05% of ground truth.
+Method: 18 questions across three real, messy public datasets, 5 of them trap questions (D1, D2, D3, D8 duplicate-sensitive on the Defra file; N4 missing-data on NYC 311). Ground truth is computed deterministically by a reference pandas expression (`eval/questions.json`). The **baseline** is the same Nexus Auto model given the **full CSV** (every row), the dataset profile — including the duplicate-impact note ("Duplicate copies add £3,286,500.19 … 0.8%") — and up to three attempts with backoff, nudged to JSON if it answers in prose. It answers in one shot with no code execution: the usual "paste your CSV into a chatbot" workflow. Questions where it produced no parseable numeric answer after three attempts are **excluded** from the baseline denominator, not counted as wrong. **ProofSheet** is the full pipeline above, scored on the recorded headline only (KPIs or table cells do not count as substitutes). Numeric answers pass if within 0.05% of ground truth. Frozen run: `2026-12-19T08:08:00.914Z` (`public/eval-results.json`).
 
-{{EVAL_SUMMARY}}
+| Metric | ProofSheet | Single-shot baseline |
+| --- | ---: | ---: |
+| Numeric accuracy (headline within 0.05%) | **18/18** | 13/17 answered (1 excluded) |
+| Duplicate traps surfaced | **4/4** (material difference flagged) | 2/3 answered (mentioned duplicates) |
+| All traps handled | **5/5** | 3/4 answered |
+| Narratives with zero typed digits | **18/18** | n/a |
+| Average end-to-end latency | 4051 ms (4.1s, 3–4 calls) | 7891 ms (1–3 calls, full CSV prompt) |
+| Total cost for all 18 questions | $0.0419 | not tracked |
 
-Full table: [`eval/results.md`](eval/results.md) · raw: [`eval/results.json`](eval/results.json) · reproduce: `npm run eval`.
+The one excluded baseline question (D2) produced no parseable answer after three attempts — its reasoning hit the `max_tokens` cap. Every other baseline answer was graded: 13 correct, 4 wrong (D1, D4, D8, H5).
+
+Served models on ProofSheet steps: `deepseek-v4p1-flash-1214-ultrafast` ×18, `glm-5p3` ×1. Baseline: `deepseek-v4p1-flash-1214-ultrafast` ×17. Every served model is a Fireworks-hosted open-weight model (the track is open-weight only).
+
+| ID | Dataset | Question | Expected | ProofSheet | Baseline | ProofSheet ms | Baseline ms |
+| --- | --- | --- | ---: | --- | --- | ---: | ---: |
+| D1 ⚠️ | defra | What is the total Amount across all rows in this file? | 411,292,350 | ✅ 411,292,350 | ❌ 410,812,523.75 | 4706 | 2599 |
+| D2 ⚠️ | defra | Which entity spent the most, and how much was it? | 253,646,584.24 | ✅ 253,646,584.24 | — excluded (no parseable answer) | 4495 | 34260 |
+| D3 ⚠️ | defra | How many rows are in this file? | 2,249 | ✅ 2,249 | ✅ 2,249 | 4384 | 2330 |
+| D4 | defra | Which Expense Type has the highest total Amount? | 42,992,225.42 | ✅ 42,992,225.42 | ❌ non-numeric answer | 3820 | 3997 |
+| D5 | defra | How much was spent in total with the supplier MICHELMORES LLP? | 16,945,752 | ✅ 16,945,752 | ✅ 16,945,752 | 3998 | 2980 |
+| D6 | defra | What is the sum of all negative Amount values? | -13,883,343.94 | ✅ -13,883,343.94 | ✅ -13,883,343.94 | 3883 | 1938 |
+| D7 | defra | What was the largest single payment (maximum Amount), and who received it? | 20,376,695 | ✅ 20,376,695 | ✅ 20,376,695 | 4954 | 2144 |
+| D8 ⚠️ | defra | What is the average Amount per row? | 182,877.88 | ✅ 182,877.88 | ❌ 182,665 | 4813 | 2550 |
+| H1 | hmt | What is the total Amount across all rows? | 15,598,956.52 | ✅ 15,598,956.52 | ✅ 15,598,956.52 | 3613 | 1296 |
+| H2 | hmt | Which entity spent the most, and how much was it? | 14,046,791.26 | ✅ 14,046,791.26 | ✅ 14,046,791.26 | 3436 | 1731 |
+| H3 | hmt | How many payments are listed in this file? | 58 | ✅ 58 | ✅ 58 | 5624 | 863 |
+| H4 | hmt | What was the largest single payment, and who received it? | 5,100,000 | ✅ 5,100,000 | ✅ 5,100,000 | 3886 | 952 |
+| H5 | hmt | Which Account Code Description has the highest total Amount? | 5,100,000 | ✅ 5,100,000 | ❌ non-numeric answer | 3368 | 1158 |
+| N1 | nyc311 | How many requests does the most common complaint type have? | 293 | ✅ 293 | ✅ 293 | 3748 | 39004 |
+| N2 | nyc311 | How many requests are from the borough of BROOKLYN? | 480 | ✅ 480 | ✅ 480 | 3517 | 12641 |
+| N3 | nyc311 | How many requests is the agency NYPD handling? | 819 | ✅ 819 | ✅ 819 | 3496 | 36794 |
+| N4 ⚠️ | nyc311 | How many requests have no closed_date (missing)? | 983 | ✅ 983 | ✅ 983 | 3865 | 2789 |
+| N5 | nyc311 | How many distinct complaint types are in this file? | 77 | ✅ 77 | ✅ 77 | 3304 | 18384 |
+
+⚠️ = trap question (4 duplicate-sensitive on Defra: D1, D2, D3, D8; 1 missing-data on NYC 311: N4).
+
+Duplicate traps in detail: D1 mentions duplicates yet still reports £410,812,523.75 — wrong by £479,826; D3 reports 2,249 rows correctly but stays silent that de-duplicating gives 2,210; D8 mentions duplicates and still gives £182,665 instead of £182,877.88; D2 produced no parseable answer and is excluded.
+
+Full table: [`eval/results.md`](eval/results.md) · raw: [`eval/results.json`](eval/results.json) · frozen results: [`public/eval-results.json`](public/eval-results.json) · reproduce: `npm run eval`.
 
 What the eval shows, and what it does not:
 
-- ProofSheet matches the reference computation on every question because the number is computed by pandas, not generated as text. The interesting failures are in the baseline: wrong totals, wrong category values, and silence about duplicate rows.
-- The eval is small (17 questions, 3 datasets) and the baseline is deliberately simple (one call, 20 sample rows). It is evidence that the workflow removes a failure mode, not a benchmark of open-weight models.
-- Cost is higher for ProofSheet (3–4 calls vs 1); latency is ~4–6s per answer end-to-end, including local execution.
+- ProofSheet matched the reference computation on all 18 questions because the number is computed by pandas, not generated as text; all 18 narratives were grounded (zero typed digits).
+- The baseline — same Nexus Auto model, full CSV, duplicate note, three attempts — still missed the duplicate-inflated total (D1: off by £479,826), got the average wrong (D8: £182,665 vs £182,877.88), and returned non-numeric answers on D4 and H5. One question (D2) produced no parseable answer after three attempts and is excluded from the baseline denominator, not counted as wrong.
+- The eval is small (18 questions, 3 datasets) and the baseline is one shot with no code execution. It is evidence that the workflow removes a failure mode, not a benchmark of open-weight models.
+- Cost is higher for ProofSheet (3–4 calls vs 1–3); latency is ~4–6s per answer end-to-end, including local execution. Baseline total cost is not tracked.
+- An interactive version of this table is served by the app at `/eval` (`app/eval/page.tsx`).
 
 ## Datasets (bundled, public)
 
@@ -150,7 +190,7 @@ Upload your own CSV or XLSX with the dropzone; everything stays on your device.
 ## Repository map
 
 ```
-app/            layout, landing page, /api/nexus proxy
+app/            layout, landing page, /api/nexus proxy, /eval (static evaluation report)
 components/     Workspace, Landing, AnswerCard, ResultChart/Table, PipelineStepper,
                 FlagsPanel, ReceiptsDrawer, AuditTrail, DataTable, RouteBar, Logo
 lib/            types, parse (CSV/XLSX), profiler, prompts, pipeline, pyexec,
@@ -159,8 +199,10 @@ lib/            types, parse (CSV/XLSX), profiler, prompts, pipeline, pyexec,
 eval/           questions.json, run.ts, results.json, results.md
 scripts/        copy-pyodide.mjs, smoke.ts
 public/         datasets/, pyodide/ (generated by postinstall, gitignored), eval-results.json
+docs/           SUBMISSION.md (submission packet), screenshots/
 PLAN.md         product & engineering plan written before implementation
 DEMO_SCRIPT.md  4-minute demo video script and shot list
+QA.md           adversarial QA pass: repros, fixes, pre-submission gates
 ```
 
 ## Build disclosure

@@ -44,7 +44,6 @@ export default function Workspace() {
   const [activeFlagId, setActiveFlagId] = useState<string | null>(null);
 
   const askingRef = useRef(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     onEngineStatus((status, detail) => setEngine({ status, detail }));
@@ -100,6 +99,13 @@ export default function Workspace() {
     }
   }, []);
 
+  const changeCurrency = (currency: Currency) => {
+    if (!dataset || dataset.currency === currency) return;
+    // Flag details embed formatted amounts, so re-profile with the new currency to keep the rail and audit trail consistent.
+    const profiled = profileDataset(dataset.rows, dataset.columns, { name: dataset.name, currency });
+    setDataset({ ...profiled, id: dataset.id, name: dataset.name, sourceUrl: dataset.sourceUrl, license: dataset.license });
+  };
+
   const ask = useCallback(
     async (override?: string) => {
       const text = (override ?? question).trim();
@@ -150,15 +156,15 @@ export default function Workspace() {
   ];
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+    <div className="hero-glow flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-[58px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={newFile} className="shrink-0" aria-label="ProofSheet home">
+            <button type="button" onClick={newFile} className="focus-ring shrink-0 rounded-lg" aria-label="ProofSheet home">
               <Logo />
             </button>
-            <span className="hidden items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[10.5px] font-medium text-muted md:inline-flex">
-              <Lock className="h-3 w-3 text-green" /> Local compute
+            <span className="mono hidden items-center gap-2 rounded-full border border-line bg-card px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.14em] text-muted lg:inline-flex">
+              <Lock className="h-3 w-3 text-mint" /> Local compute
               <span className="text-line-2">·</span>
               <Sparkles className="h-3 w-3 text-green" /> Nexus Auto
             </span>
@@ -167,30 +173,40 @@ export default function Workspace() {
           <div className="flex items-center gap-2">
             {dataset && (
               <>
-                <div className="hidden max-w-[230px] items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12px] text-ink-2 sm:flex">
-                  <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-green" />
-                  <span className="truncate font-medium">{dataset.name}</span>
+                <div className="mono hidden max-w-[250px] items-center gap-2 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] text-ink-2 md:flex">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-[2px] bg-mint" />
+                  <span className="truncate">{dataset.name}</span>
+                  <span className="shrink-0 text-faint">
+                    {dataset.rows.length.toLocaleString()} × {dataset.columns.length}
+                  </span>
                 </div>
-                <div className="flex items-center rounded-xl border border-line bg-card p-0.5">
+                <div className="flex items-center rounded-xl border border-line bg-card p-1">
                   {tabs.map((t) => (
                     <button
                       key={t.key}
                       type="button"
                       disabled={t.disabled}
                       onClick={() => setTab(t.key)}
-                      className={`rounded-[9px] px-2.5 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                        tab === t.key ? "bg-ink text-paper" : "text-muted hover:text-ink"
+                      className={`focus-ring rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                        tab === t.key ? "bg-green font-semibold text-[#0b0e06]" : "text-muted hover:text-ink"
                       }`}
                     >
                       {t.label}
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={newFile} className="hidden items-center gap-1 rounded-xl border border-line bg-card px-2.5 py-1.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-green/50 hover:text-green sm:inline-flex">
-                  <Plus className="h-3.5 w-3.5" /> New file
+                <button
+                  type="button"
+                  onClick={newFile}
+                  className="focus-ring inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12px] font-medium text-ink-2 transition-colors hover:border-green/50 hover:text-green"
+                >
+                  <Plus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">New file</span>
                 </button>
               </>
             )}
+            <a href="/eval" className="mono hidden items-center rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-medium text-ink-2 transition-colors hover:border-green/50 hover:text-green sm:inline-flex">
+              /eval
+            </a>
             <a
               href={GITHUB_URL}
               target="_blank"
@@ -207,47 +223,54 @@ export default function Workspace() {
       {!dataset ? (
         <Landing onSample={loadSample} onFile={loadFile} loadingSample={loadingSample} engine={engine} error={loadError} />
       ) : (
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6">
-          <div className="grid gap-5 lg:grid-cols-[292px_minmax(0,1fr)]">
-            <aside className="space-y-4 lg:sticky lg:top-[76px] lg:self-start">
-              <div className="rounded-2xl border border-line bg-card p-4 shadow-card">
-                <div className="flex items-start gap-3">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-tint text-green">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-7">
+          <div className="grid gap-5 lg:grid-cols-[292px_minmax(0,1fr)] lg:gap-0">
+            <aside className="order-2 space-y-5 lg:order-1 lg:sticky lg:top-[74px] lg:self-start lg:border-r lg:border-line lg:pr-6">
+              <div className="rounded-2xl border border-line bg-gradient-to-b from-raised to-card p-4">
+                <div className="mono text-[9.5px] uppercase tracking-[0.18em] text-green">Case file · 01</div>
+                <div className="mt-2 flex items-start gap-3">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-paper text-mint">
                     <FileSpreadsheet className="h-5 w-5" strokeWidth={1.8} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13.5px] font-semibold tracking-[-0.01em]" title={dataset.name}>
+                    <div className="truncate text-[14.5px] font-semibold tracking-[-0.015em]" title={dataset.name}>
                       {dataset.name}
                     </div>
-                    <div className="mono mt-0.5 text-[11px] text-muted">
+                    <div className="mono mt-1 text-[10.5px] uppercase tracking-[0.05em] text-muted">
                       {dataset.rows.length.toLocaleString()} rows · {dataset.columns.length} cols
                     </div>
                   </div>
                 </div>
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
-                  <label className="text-[11.5px] text-muted" htmlFor="currency">
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
+                  <label className="mono text-[10px] uppercase tracking-[0.1em] text-muted" htmlFor="currency">
                     Report currency
                   </label>
                   <select
                     id="currency"
                     value={dataset.currency}
-                    onChange={(e) => setDataset({ ...dataset, currency: e.target.value as Currency })}
-                    className="mono rounded-lg border border-line bg-paper px-2 py-1 text-[11.5px] text-ink outline-none focus:border-green/60"
+                    onChange={(e) => changeCurrency(e.target.value as Currency)}
+                    className="mono focus-ring rounded-lg border border-line bg-paper px-2 py-1 text-[11px] text-ink outline-none"
                   >
                     <option value="GBP">GBP £</option>
                     <option value="USD">USD $</option>
                     <option value="EUR">EUR €</option>
                   </select>
                 </div>
+                {dataset.amountColumn && (
+                  <div className="mono mt-3 flex items-center justify-between text-[10px] uppercase tracking-[0.08em] text-faint">
+                    <span>Amount column</span>
+                    <span className="rounded-md border border-line bg-paper px-2 py-0.5 text-[10px] text-ink-2">{dataset.amountColumn}</span>
+                  </div>
+                )}
                 {dataset.sourceUrl && (
-                  <a href={dataset.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] text-muted underline decoration-line-2 underline-offset-2 hover:text-green">
+                  <a
+                    href={dataset.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mono mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.08em] text-muted underline decoration-line-2 underline-offset-4 hover:text-green"
+                  >
                     {dataset.license ?? "Source"} <ArrowUpRight className="h-3 w-3" />
                   </a>
-                )}
-                {dataset.amountColumn && (
-                  <div className="mono mt-2 text-[10.5px] text-faint">
-                    amount column: {dataset.amountColumn}
-                  </div>
                 )}
               </div>
 
@@ -261,17 +284,18 @@ export default function Workspace() {
                 }}
               />
 
-              <div className="rounded-2xl border border-line bg-card p-4 shadow-card">
-                <h3 className="text-[13px] font-semibold tracking-[-0.01em]">Suggested questions</h3>
-                <p className="mt-1 text-[12px] leading-snug text-muted">Click to run. Every figure will be computed and traced.</p>
-                <div className="mt-2.5 space-y-1.5">
+              <div className="hidden lg:block">
+                <div className="mono mb-2.5 flex items-center justify-between px-0.5 text-[9.5px] uppercase tracking-[0.18em] text-faint">
+                  <span>Ask next</span>
+                </div>
+                <div className="space-y-1.5">
                   {suggestQuestions(sampleId, dataset.columns).map((q) => (
                     <button
                       key={q}
                       type="button"
                       disabled={asking}
                       onClick={() => ask(q)}
-                      className="group flex w-full items-start justify-between gap-2 rounded-xl border border-line bg-paper/40 px-3 py-2 text-left text-[12px] leading-snug text-ink-2 transition-all hover:border-green/50 hover:bg-green-tint/40 disabled:opacity-50"
+                      className="group focus-ring flex w-full items-start justify-between gap-2 rounded-xl border border-line bg-card/60 px-3 py-2.5 text-left text-[12px] leading-snug text-ink-2 transition-all hover:border-green/45 hover:bg-green/5 hover:text-ink disabled:opacity-50"
                     >
                       <span>{q}</span>
                       <ArrowRight className="mt-0.5 h-3 w-3 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-green" />
@@ -281,11 +305,11 @@ export default function Workspace() {
               </div>
             </aside>
 
-            <section className="min-w-0 space-y-4">
-              <div className="rounded-2xl border border-line bg-card p-3 shadow-card sm:p-4">
+            <section className="order-1 min-w-0 space-y-4 lg:order-2 lg:pl-7">
+              <div className="rounded-2xl border border-line-2 bg-gradient-to-b from-raised to-card p-2 shadow-[0_0_0_4px_rgba(200,245,96,0.04)] sm:p-2.5">
                 <div className="flex items-end gap-2">
+                  <span className="mono hidden select-none pb-3 pl-2.5 text-[18px] text-green sm:inline">›</span>
                   <textarea
-                    ref={textareaRef}
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     onKeyDown={(e) => {
@@ -303,18 +327,18 @@ export default function Workspace() {
                     type="button"
                     onClick={() => void ask()}
                     disabled={asking || !question.trim()}
-                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl rounded-xl bg-green px-4 text-[13.5px] font-semibold text-white transition-all hover:bg-green-2 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="focus-ring inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-green px-4 text-[13px] font-semibold text-[#0b0e06] transition-all hover:bg-green-2 disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     {asking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     {asking ? "Working…" : "Ask"}
                   </button>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 px-2 text-[11px] text-muted">
+                <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2 px-2.5 pb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-faint">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className={`h-1.5 w-1.5 rounded-full ${engine.status === "ready" ? "bg-green" : engine.status === "error" ? "bg-red" : "bg-amber dot-pulse"}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${engine.status === "ready" ? "bg-mint shadow-[0_0_8px_#3ef0a8]" : engine.status === "error" ? "bg-red" : "bg-amber dot-pulse"}`} />
                     {engine.status === "ready" ? "Local sandbox ready" : engine.status === "error" ? "Sandbox error" : engine.detail ?? "Warming local sandbox…"}
                   </span>
-                  <span className="mono hidden sm:inline">⌘↵ to ask · file stays on this device</span>
+                  <span className="hidden sm:inline">⌘↵ to ask · file stays on this device</span>
                 </div>
               </div>
 
@@ -386,13 +410,14 @@ export default function Workspace() {
       )}
 
       <footer className="mt-auto border-t border-line">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-2 px-4 py-4 text-[11.5px] text-muted sm:flex-row sm:items-center sm:px-6">
-          <div>
-            ProofSheet — built for the Fireworks Ultra-fast Buildathon. Numbers are computed in your browser; the model plans, writes code, and never types a figure.
-          </div>
-          <div className="mono flex items-center gap-3">
-            <span>Nexus Auto · open-weight models</span>
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="underline decoration-line-2 underline-offset-2 hover:text-green">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-2 px-4 py-4 text-[11.5px] text-muted sm:flex-row sm:items-center sm:px-7">
+          <div className="max-w-2xl">ProofSheet — built for the Fireworks Ultra-fast Buildathon. Numbers are computed in your browser; the model plans, writes code, and never types a figure.</div>
+          <div className="mono flex items-center gap-4 text-[10px] uppercase tracking-[0.1em]">
+            <a href="/eval" className="hover:text-green">
+              Eval
+            </a>
+            <span className="text-faint">Nexus Auto · open-weight models</span>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="underline decoration-line-2 underline-offset-4 hover:text-green">
               GitHub
             </a>
           </div>
@@ -428,14 +453,14 @@ function AskingPlaceholder({ dataset, events }: { dataset: Dataset; events: Pipe
     done: "Done",
   };
   return (
-    <div className="animate-fade-up rounded-3xl border border-line bg-card p-6 shadow-card">
+    <div className="animate-fade-up rounded-2xl border border-line bg-card p-6">
       <div className="flex items-center gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-xl bg-green-tint text-green">
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-green/15 text-green">
           <Loader2 className="h-5 w-5 animate-spin" />
         </div>
         <div>
           <div className="text-[14px] font-semibold tracking-[-0.01em]">{messages[current] ?? "Working…"}</div>
-          <div className="mt-0.5 text-[12px] text-muted">
+          <div className="mono mt-1 text-[10.5px] uppercase tracking-[0.06em] text-muted">
             {dataset.name} · {dataset.rows.length.toLocaleString()} rows · computed locally
           </div>
         </div>
@@ -443,7 +468,7 @@ function AskingPlaceholder({ dataset, events }: { dataset: Dataset; events: Pipe
       <div className="mt-5 space-y-2.5">
         <div className="shimmer h-4 w-11/12 rounded-md" />
         <div className="shimmer h-4 w-4/5 rounded-md" />
-        <div className="shimmer h-16 w-full rounded-xl" />
+        <div className="shimmer h-20 w-full rounded-xl" />
       </div>
     </div>
   );
@@ -451,40 +476,43 @@ function AskingPlaceholder({ dataset, events }: { dataset: Dataset; events: Pipe
 
 function EmptyAnswerState({ questions, onPick }: { questions: string[]; onPick: (q: string) => void }) {
   return (
-    <div className="rounded-3xl border border-line bg-card p-6 shadow-card sm:p-8">
-      <div className="mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-faint">Ready when you are</div>
-      <h2 className="mt-2 text-[22px] font-semibold tracking-[-0.025em]">Ask a question. Check every number.</h2>
-      <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-muted">
-        ProofSheet will plan the analysis with Nexus Auto, write Python, run it in your browser, trace the figures to source rows, and flag any dirty data that changes the answer.
+    <div className="rounded-2xl border border-line bg-card p-6 sm:p-8">
+      <div className="mono text-[9.5px] font-medium uppercase tracking-[0.18em] text-green">Ready when you are</div>
+      <h2 className="mt-2.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">
+        Ask a question. <span className="serif-accent text-green">Check every number.</span>
+      </h2>
+      <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-muted">
+        ProofSheet plans the analysis with Nexus Auto, writes Python, runs it in your browser, traces the figures to source rows, and flags any dirty
+        data that changes the answer.
       </p>
-      <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+      <div className="mt-6 grid gap-2 sm:grid-cols-2">
         {questions.slice(0, 4).map((q) => (
           <button
             key={q}
             type="button"
             onClick={() => onPick(q)}
-            className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-paper/40 px-4 py-3 text-left text-[13px] font-medium text-ink-2 transition-all hover:-translate-y-0.5 hover:border-green/50 hover:bg-green-tint/40"
+            className="group focus-ring flex items-center justify-between gap-3 rounded-xl border border-line bg-paper/40 px-4 py-3 text-left text-[13px] font-medium text-ink-2 transition-all hover:border-green/45 hover:bg-green/5 hover:text-ink"
           >
             <span>{q}</span>
             <ArrowRight className="h-4 w-4 shrink-0 text-faint transition-all group-hover:translate-x-0.5 group-hover:text-green" />
           </button>
         ))}
       </div>
-      <div className="mt-6 grid gap-3 border-t border-line pt-5 text-[12px] text-muted sm:grid-cols-3">
-        <div className="flex items-start gap-2">
-          <span className="mono mt-0.5 text-[10.5px] text-faint">01</span>
+      <div className="mt-7 grid gap-4 border-t border-line pt-5 text-[12px] text-muted sm:grid-cols-3">
+        <div className="flex items-start gap-2.5">
+          <span className="mono mt-0.5 text-[10px] text-green">01</span>
           <span>
             <span className="font-medium text-ink-2">Nexus Auto plans &amp; codes.</span> Each step is a separate <span className="mono">auto</span> call, routed to the best open model for the turn.
           </span>
         </div>
-        <div className="flex items-start gap-2">
-          <span className="mono mt-0.5 text-[10.5px] text-faint">02</span>
+        <div className="flex items-start gap-2.5">
+          <span className="mono mt-0.5 text-[10px] text-green">02</span>
           <span>
             <span className="font-medium text-ink-2">Your browser computes.</span> Python + pandas run in a local WebAssembly sandbox. Your file never leaves the device.
           </span>
         </div>
-        <div className="flex items-start gap-2">
-          <span className="mono mt-0.5 text-[10.5px] text-faint">03</span>
+        <div className="flex items-start gap-2.5">
+          <span className="mono mt-0.5 text-[10px] text-green">03</span>
           <span>
             <span className="font-medium text-ink-2">Every figure has a receipt.</span> Click a number to see its source rows and the exact code behind it.
           </span>
@@ -496,7 +524,7 @@ function EmptyAnswerState({ questions, onPick }: { questions: string[]; onPick: 
 
 function EmptyTabState({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
-    <div className="rounded-3xl border border-line bg-card p-10 text-center shadow-card">
+    <div className="rounded-2xl border border-line bg-card p-10 text-center">
       <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-paper-2 text-muted">{icon}</div>
       <h3 className="mt-3 text-[15px] font-semibold">{title}</h3>
       <p className="mx-auto mt-1 max-w-sm text-[12.5px] text-muted">{body}</p>
