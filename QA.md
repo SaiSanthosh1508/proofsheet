@@ -64,7 +64,7 @@ Desktop 1200×702, clean console and zero non-2xx network responses across all f
 
 ### P1-2 · Public repo is behind local
 ```
-origin  https://github.com/santhosh-latentforce/proofsheet.git
+origin  https://github.com/SaiSanthosh1508/proofsheet.git
 origin/main = 3081874 (initial build)
 git status --short → 12 entries (7 modified, 5 untracked: DEMO_SCRIPT.md, app/eval/, docs/, eval/results.md, public/eval-results.json)
 ```

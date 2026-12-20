@@ -25,7 +25,7 @@ type Tab = "answer" | "audit" | "data";
 type Scenario = "recorded" | "deduped";
 type Mode = "ask" | "audit";
 
-const GITHUB_URL = "https://github.com/santhosh-latentforce/proofsheet";
+const GITHUB_URL = "https://github.com/SaiSanthosh1508/proofsheet";
 
 export default function Workspace() {
   const [engine, setEngine] = useState<{ status: "idle" | "loading" | "ready" | "error"; detail?: string }>({ status: "idle" });

@@ -19,7 +19,7 @@ import {
 import Logo from "@/components/Logo";
 import { formatCost, formatModelName, formatMs, formatValue } from "@/lib/format";
 
-const GITHUB_URL = "https://github.com/santhosh-latentforce/proofsheet";
+const GITHUB_URL = "https://github.com/SaiSanthosh1508/proofsheet";
 const TOLERANCE_LABEL = "within 0.05% of a deterministic pandas reference";
 
 interface ProofsheetResult {

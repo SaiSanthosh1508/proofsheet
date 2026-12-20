@@ -12,7 +12,7 @@ Deadline: **Mon 21 Dec 2026, 04:59 UTC = 10:29 AM IST**. Target: submit **Sunday
 **Overview (leads with AI-answer audit):**
 > ProofSheet audits AI answers about spreadsheets. Paste an AI answer about a CSV/XLSX — or pull a live one-shot answer from Nexus Auto — and ProofSheet extracts every numeric claim, writes pandas checks, recomputes each claim locally in the browser, and stamps it Verified, Wrong or Unsupported, with the claimed value, what the file actually says, the delta, the de-duplicated value when it matters, and a paper receipt (source rows + executed code). Or ask the file yourself for a grounded answer with a one-click As recorded vs De-duplicated comparison. Built on Fireworks Nexus Auto (open-weight only).
 
-**Public GitHub repository:** https://github.com/santhosh-latentforce/proofsheet
+**Public GitHub repository:** https://github.com/SaiSanthosh1508/proofsheet
 
 **Live project URL:** https://express-perseus-ma5xn6e.tmp.now — Vercel production deployment with Audit mode (verified 200 for `/`, `/eval`, `/pyodide/pyodide.js`, datasets, `/eval-results.json`, and `POST /api/nexus` → served `deepseek-v4p1-flash-1214-ultrafast`)
 
